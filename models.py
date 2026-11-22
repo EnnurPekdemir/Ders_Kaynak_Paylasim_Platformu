@@ -117,8 +117,54 @@ class Note(db.Model):
             'report_count': self.report_count,
             'is_approved': self.is_approved,
             'created_at': self.formatted_date,
-            'description': self.description or ""
+            'description': self.description or "",
+            'comment_count': len(self.comments) if hasattr(self, 'comments') else 0
         }
 
     def __repr__(self):
         return f"<Note {self.id}: {self.course_code} - {self.title}>"
+
+
+class Comment(db.Model):
+    """Notlara yapılan öğrenci yorum ve değerlendirmeleri."""
+    __tablename__ = 'comments'
+
+    id = db.Column(db.Integer, primary_key=True)
+    note_id = db.Column(db.Integer, db.ForeignKey('notes.id', ondelete='CASCADE'), nullable=False, index=True)
+    author_name = db.Column(db.String(100), default='Anonim Öğrenci', nullable=False)
+    content = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=get_utc_now)
+
+    # Note ile ilişki
+    note = db.relationship('Note', backref=db.backref('comments', cascade='all, delete-orphan', lazy=True))
+
+    def __init__(self, note_id, content, author_name='Anonim Öğrenci', created_at=None):
+        self.note_id = note_id
+        self.content = content
+        self.author_name = author_name or 'Anonim Öğrenci'
+        if created_at is not None:
+            self.created_at = created_at
+
+    @property
+    def formatted_date(self):
+        if not self.created_at:
+            return ""
+        months = [
+            "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+            "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+        ]
+        month_name = months[self.created_at.month - 1]
+        return f"{self.created_at.day} {month_name} {self.created_at.year} {self.created_at.strftime('%H:%M')}"
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'note_id': self.note_id,
+            'author_name': self.author_name,
+            'content': self.content,
+            'created_at': self.formatted_date
+        }
+
+    def __repr__(self):
+        return f"<Comment {self.id} on Note {self.note_id}>"
+

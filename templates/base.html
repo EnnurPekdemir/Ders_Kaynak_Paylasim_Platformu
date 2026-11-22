@@ -65,15 +65,22 @@
                     </li>
                     {% if is_admin %}
                     <li class="nav-item">
-                        <a class="nav-link nav-link-custom text-warning fw-semibold {% if request.endpoint == 'admin_dashboard' %}active{% endif %}"
-                            href="{{ url_for('admin_dashboard') }}">
-                            <i class="fa-solid fa-shield-halved me-1"></i> Admin Paneli
+                        <a class="btn btn-sm btn-warning text-dark fw-bold px-3 py-1 shadow-sm d-flex align-items-center gap-1 {% if request.endpoint == 'admin_dashboard' %}active{% endif %}"
+                            href="{{ url_for('admin_dashboard') }}" title="Yönetici Kontrol Paneli">
+                            <i class="fa-solid fa-shield-halved"></i> Admin Paneli
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link nav-link-custom text-danger" href="{{ url_for('admin_logout') }}"
                             title="Yönetici Oturumunu Kapat">
                             <i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Çıkış
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom text-secondary d-flex align-items-center gap-1 {% if request.endpoint == 'admin_login' %}active{% endif %}"
+                            href="{{ url_for('admin_login') }}" title="Yönetici Girişi (Onay & Moderasyon)">
+                            <i class="fa-solid fa-shield-halved text-muted"></i> Admin Girişi
                         </a>
                     </li>
                     {% endif %}

@@ -10,7 +10,7 @@ from werkzeug.exceptions import RequestEntityTooLarge
 from sqlalchemy import or_, desc, func
 
 from config import Config
-from models import db, Note
+from models import db, Note, Comment
 from bologna_courses import (
     DEPARTMENTS, FACULTY_COURSES, get_courses_by_department, 
     find_course, get_course_name, get_courses_by_class
@@ -274,6 +274,43 @@ def preview_note(id):
     )
 
 
+@app.route('/not/<int:id>')
+def note_detail(id):
+    """Tekil ders notu detay sayfası: Tam önizleme, indirme, yorumlar ve benzer ders notları."""
+    note = db.session.get(Note, id)
+    if not note:
+        abort(404, description="Not bulunamadı.")
+
+    # Onaysız notları sadece yöneticiler görebilir
+    if not note.is_approved and not session.get('is_admin'):
+        flash('Bu ders notu henüz yönetici tarafından onaylanmamıştır.', 'warning')
+        return redirect(url_for('index'))
+
+    # Aynı derse ait diğer onaylı notlar
+    related_notes = Note.query.filter(
+        Note.course_code == note.course_code,
+        Note.id != note.id,
+        Note.is_approved == True
+    ).order_by(desc(Note.download_count)).limit(4).all()
+
+    # Eğer aynı dersin başka notu yoksa aynı bölümden öner
+    if not related_notes:
+        related_notes = Note.query.filter(
+            Note.department == note.department,
+            Note.id != note.id,
+            Note.is_approved == True
+        ).order_by(desc(Note.download_count)).limit(4).all()
+
+    comments = Comment.query.filter_by(note_id=note.id).order_by(desc(Comment.created_at)).all()
+
+    return render_template(
+        'detail.html',
+        note=note,
+        related_notes=related_notes,
+        comments=comments
+    )
+
+
 # ==========================================
 # REST API ROTALARI
 # ==========================================
@@ -448,6 +485,45 @@ def api_report(id):
     })
 
 
+@app.route('/api/notes/<int:id>/comment', methods=['POST'])
+def api_add_comment(id):
+    """Nota öğrenci yorumu/değerlendirmesi ekler."""
+    note = db.session.get(Note, id)
+    if not note:
+        if request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({'success': False, 'message': 'Not bulunamadı.'}), 404
+        flash('Not bulunamadı.', 'danger')
+        return redirect(url_for('index'))
+
+    data = request.get_json(silent=True) or request.form
+    author_name = data.get('author_name', '').strip() or 'Anonim Öğrenci'
+    content = data.get('content', '').strip()
+
+    if not content:
+        if request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({'success': False, 'message': 'Yorum metni boş olamaz.'}), 400
+        flash('Lütfen bir yorum veya değerlendirme yazınız.', 'warning')
+        return redirect(url_for('note_detail', id=id))
+
+    comment = Comment(
+        note_id=note.id,
+        author_name=author_name[:80],
+        content=content[:1000]
+    )
+    db.session.add(comment)
+    db.session.commit()
+
+    if request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return jsonify({
+            'success': True,
+            'message': 'Yorumunuz başarıyla paylaşıldı!',
+            'comment': comment.to_dict()
+        })
+
+    flash('Yorumunuz başarıyla paylaşıldı!', 'success')
+    return redirect(url_for('note_detail', id=id))
+
+
 @app.route('/api/notes', methods=['GET'])
 def api_notes():
     """Anlık arama ve filtreleme için onaylı notların JSON listesini döndürür."""
@@ -532,20 +608,38 @@ def admin_logout():
 @app.route('/admin')
 @admin_required
 def admin_dashboard():
-    """Yönetici Kontrol Paneli: Onay bekleyen, yayındaki ve şikayet edilen notlar."""
+    """Yönetici Kontrol Paneli: Onay bekleyen, yayındaki ve şikayet edilen notlar ile yorumlar."""
     pending_notes = Note.query.filter_by(is_approved=False).order_by(desc(Note.created_at)).all()
     approved_notes = Note.query.filter_by(is_approved=True).order_by(desc(Note.created_at)).all()
     reported_notes = Note.query.filter(Note.report_count > 0).order_by(desc(Note.report_count)).all()
+    recent_comments = Comment.query.order_by(desc(Comment.created_at)).limit(50).all()
 
     return render_template(
         'admin_dashboard.html',
         pending_notes=pending_notes,
         approved_notes=approved_notes,
         reported_notes=reported_notes,
+        comments=recent_comments,
         pending_count=len(pending_notes),
         approved_count=len(approved_notes),
-        reported_count=len(reported_notes)
+        reported_count=len(reported_notes),
+        comments_count=len(recent_comments)
     )
+
+
+@app.route('/admin/comments/<int:id>/delete', methods=['POST'])
+@admin_required
+def admin_delete_comment(id):
+    """Uygunsuz yorumu siler."""
+    comment = db.session.get(Comment, id)
+    if not comment:
+        flash('Yorum bulunamadı.', 'danger')
+        return redirect(url_for('admin_dashboard'))
+
+    db.session.delete(comment)
+    db.session.commit()
+    flash('Yorum başarıyla sistemden silindi.', 'info')
+    return redirect(url_for('admin_dashboard'))
 
 
 @app.route('/admin/notes/<int:id>/approve', methods=['POST'])
@@ -627,6 +721,13 @@ def page_not_found(e):
 # CLI Komutu veya ilk çalıştırmada tabloları oluştur
 with app.app_context():
     db.create_all()
+    try:
+        if Note.query.count() == 0:
+            from seed_data import seed_database
+            seed_database()
+    except Exception as e:
+        app.logger.warning(f"Otomatik seed atlandı: {e}")
 
 if __name__ == '__main__':
     app.run(debug=True, host='127.0.0.1', port=5000)
+

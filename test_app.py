@@ -266,4 +266,24 @@ def test_department_filtering(client):
     assert res_me.status_code == 200
 
 
+def test_note_detail_and_comment_flow(client):
+    """Tekil not detay sayfası ve yorum yapma akışını test eder."""
+    # 1. Detay sayfasını aç
+    res_detail = client.get('/not/1')
+    assert res_detail.status_code == 200
+    assert b"BIL101" in res_detail.data
+    assert b"Python Temel Notlar" in res_detail.data
+
+    # 2. Yorum ekle
+    comment_data = {
+        'author_name': 'Test Ogrencisi',
+        'content': 'Harika bir ozet, tesekkurler!'
+    }
+    comment_res = client.post('/api/notes/1/comment', data=comment_data, follow_redirects=True)
+    assert comment_res.status_code == 200
+    assert b"Harika bir ozet" in comment_res.data
+    assert b"Test Ogrencisi" in comment_res.data
+
+
+
 

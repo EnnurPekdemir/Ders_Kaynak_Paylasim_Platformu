@@ -9,7 +9,7 @@ import sys
 import os
 import sqlite3
 from app import app, db
-from models import Note
+from models import Note, Comment
 
 def migrate_sqlite():
     """Mevcut SQLite veritabanında is_approved kolonu yoksa ekler."""

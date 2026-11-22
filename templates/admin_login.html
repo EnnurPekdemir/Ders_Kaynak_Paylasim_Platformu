@@ -24,8 +24,11 @@
                                 </span>
                                 <input type="password" class="form-control border-start-0 ps-0" id="password" name="password" required placeholder="••••••••" autofocus>
                             </div>
-                            <div class="form-text small text-muted mt-2">
-                                Varsayılan şifre: <code>admin123</code> (Canlı ortamda <code>.env</code> veya ortam değişkeninden değiştirilebilir).
+                            <div class="d-flex align-items-center justify-content-between mt-2">
+                                <span class="small text-muted">Sunum / Demo Şifresi: <code class="fw-bold text-dark">admin123</code></span>
+                                <button type="button" class="btn btn-sm btn-link p-0 text-teal text-decoration-none fw-semibold" id="btnFillDemoPass">
+                                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Otomatik Doldur
+                                </button>
                             </div>
                         </div>
 
@@ -44,3 +47,16 @@
     </div>
 </div>
 {% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.getElementById('btnFillDemoPass')?.addEventListener('click', () => {
+        const passInput = document.getElementById('password');
+        if (passInput) {
+            passInput.value = 'admin123';
+            passInput.focus();
+        }
+    });
+</script>
+{% endblock %}
+

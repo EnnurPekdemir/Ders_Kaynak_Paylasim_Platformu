@@ -9,7 +9,7 @@ except ImportError:
     HAS_PIL = False
 
 from app import app, db
-from models import Note
+from models import Note, Comment
 
 # Renk paleti
 COLORS = [
@@ -324,16 +324,16 @@ def seed():
         # Tabloları oluştur
         db.create_all()
 
-        # Eğer zaten notlar varsa tekrar ekleme
-        existing_count = Note.query.count()
-        if existing_count > 0:
-            print(f"Veritabanında zaten {existing_count} adet not mevcut. Seed işlemi atlandı.")
-            return
-
-        print("Örnek ders notları ve dosyaları oluşturuluyor...")
+        print("Örnek ders notları kontrol ediliyor...")
         base_date = datetime.now(timezone.utc) - timedelta(days=20)
+        added_count = 0
 
         for i, item in enumerate(SAMPLE_NOTES):
+            # Eğer bu başlık zaten varsa atla (kullanıcı notlarına dokunma)
+            existing = Note.query.filter_by(title=item['title']).first()
+            if existing:
+                continue
+
             filename = f"sample_{item['course_code'].lower()}_{item['exam_type'].lower()}_{i+1}.{item['file_type']}"
             file_full_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
 
@@ -368,9 +368,26 @@ def seed():
                 created_at=base_date + timedelta(days=i * 2, hours=random.randint(1, 10))
             )
             db.session.add(note)
+            added_count += 1
 
         db.session.commit()
-        print(f"Başarıyla {len(SAMPLE_NOTES)} adet örnek ders notu ve dosyası yüklendi (tümü onaylı)!")
+        print(f"Toplam {added_count} adet yeni örnek ders notu ve dosyası yüklendi (tümü onaylı)!")
+
+        # İlk birkaç nota örnek öğrenci yorumları ekle
+        sample_notes = Note.query.limit(3).all()
+        sample_comments = [
+            ("Ali Yılmaz", "Hocanın vizede sorduğu 2. soru bu notun içindeki örnek soruyla neredeyse birebir aynıydı, eline sağlık!"),
+            ("Zeynep K.", "Çok temiz ve anlaşılır özetlenmiş, özellikle grafik ve şekiller çok net. Teşekkürler."),
+            ("Mert Demir", "Final çalışması için mükemmel kaynak. Formül kağıdı kısmı çok işime yaradı.")
+        ]
+        for note in sample_notes:
+            if Comment.query.filter_by(note_id=note.id).count() == 0:
+                for author, text in sample_comments[:2]:
+                    c = Comment(note_id=note.id, author_name=author, content=text)
+                    db.session.add(c)
+        db.session.commit()
+        print("Örnek öğrenci yorumları başarıyla eklendi!")
+
 
 
 if __name__ == '__main__':

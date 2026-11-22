@@ -225,7 +225,9 @@
 
                     <!-- Not Başlığı ve Ders Adı -->
                     <h3 class="note-card-title" title="{{ note.title }}">
-                        {{ note.title }}
+                        <a href="{{ url_for('note_detail', id=note.id) }}" class="text-decoration-none text-dark hover-teal">
+                            {{ note.title }}
+                        </a>
                     </h3>
                     <div class="note-card-course-name d-flex align-items-center justify-content-between flex-wrap gap-1">
                         <div>
@@ -297,8 +299,15 @@
                         </button>
                     </div>
 
-                    <!-- Aksiyon Butonları (Önizle & İndir) -->
+                    <!-- Aksiyon Butonları (Detay, Önizle & İndir) -->
                     <div class="note-actions-row">
+                        <a 
+                            href="{{ url_for('note_detail', id=note.id) }}" 
+                            class="btn btn-outline-action"
+                            title="Not Detayları, PDF Görüntüleyici ve Yorumlar"
+                        >
+                            <i class="fa-solid fa-circle-info"></i> Detay
+                        </a>
                         <button 
                             type="button" 
                             class="btn btn-outline-action btn-preview"
