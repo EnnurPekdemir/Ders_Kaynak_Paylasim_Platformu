@@ -295,7 +295,7 @@ def create_sample_document(file_path, file_type, course_code, course_name, title
         "",
         "3. UYGULAMA VE ÖRNEK PROBLEM ÇÖZÜMLERİ",
         "   - Adım adım algoritma yürütme (Trace table) ve bellek yönetimi analizleri.",
-        "   - Vize ve Final sorularında sıkça karşılaşılan senaryolar.",
+        "   - Ders konularında sıkça karşılaşılan uygulama senaryoları.",
         "",
         "----------------------------------------------------------------------------------",
         "Dayanışma Paylaştıkça Büyür! Başarılar dileriz.",
@@ -376,7 +376,7 @@ def seed():
         # İlk birkaç nota örnek öğrenci yorumları ekle
         sample_notes = Note.query.limit(3).all()
         sample_comments = [
-            ("Ali Yılmaz", "Hocanın vizede sorduğu 2. soru bu notun içindeki örnek soruyla neredeyse birebir aynıydı, eline sağlık!"),
+            ("Ali Yılmaz", "Konu anlatımı ve örnek çözümler çok anlaşılır hazırlanmış, eline sağlık!"),
             ("Zeynep K.", "Çok temiz ve anlaşılır özetlenmiş, özellikle grafik ve şekiller çok net. Teşekkürler."),
             ("Mert Demir", "Final çalışması için mükemmel kaynak. Formül kağıdı kısmı çok işime yaradı.")
         ]

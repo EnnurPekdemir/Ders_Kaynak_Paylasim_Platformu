@@ -131,12 +131,12 @@ def test_upload_page_and_stats_page(client):
 def test_api_upload_valid_pdf_and_duplicate_hash_block(client):
     pdf_content = _make_valid_pdf_bytes(pages=3)
     data = {
-        'title': 'Veri Yapıları Final Soruları',
+        'title': 'Veri Yapıları Final Özeti',
         'course_code': 'BIL201',
         'course_name': 'Veri Yapıları',
         'class_level': '2',
         'exam_type': 'Final',
-        'description': 'Ağaçlar ve bağlı listeler soruları',
+        'description': 'Ağaçlar ve bağlı listeler konu özeti',
         'files': (io.BytesIO(pdf_content), 'veri_yapilari.pdf')
     }
 
@@ -438,7 +438,7 @@ def test_note_request_board_and_fulfillment_flow(client):
         'course_name': 'İŞLETİM SİSTEMLERİ',
         'class_level': '2',
         'exam_type': 'Final',
-        'title': '2025 Final Çıkmış Soruları Aranıyor',
+        'title': '2025 Final Öncesi Konu Özeti Aranıyor',
         'requester_name': 'Mehmet'
     })
     assert req_res.status_code == 201
@@ -452,7 +452,7 @@ def test_note_request_board_and_fulfillment_flow(client):
     # 3. İsteğe bağlı not yükle
     pdf_content = _make_valid_pdf_bytes(pages=2)
     up_res = client.post('/api/upload', data={
-        'title': '2025 Final Çıkmış Soruları Çözümlü',
+        'title': '2025 Final Öncesi Konu Özeti',
         'department': 'Bilgisayar Mühendisliği',
         'course_code': '3301352',
         'course_name': 'İŞLETİM SİSTEMLERİ',
@@ -475,7 +475,7 @@ def test_note_request_board_and_fulfillment_flow(client):
 
     page_res = client.get('/not-istekleri?status=fulfilled')
     assert page_res.status_code == 200
-    assert "2025 Final Çıkmış Soruları Aranıyor".encode('utf-8') in page_res.data
+    assert "2025 Final Öncesi Konu Özeti Aranıyor".encode('utf-8') in page_res.data
 
 
 def test_csrf_enforced_when_enabled(client):
