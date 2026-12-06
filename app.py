@@ -100,11 +100,11 @@ def get_csrf_token() -> str:
 
 
 def _is_json_request() -> bool:
-    return (
-        request.is_json
-        or request.headers.get('X-Requested-With') == 'XMLHttpRequest'
-        or request.path.startswith('/api/')
-    )
+    if request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return True
+    if 'text/html' in request.headers.get('Accept', ''):
+        return False
+    return request.path.startswith('/api/')
 
 
 @app.before_request
@@ -957,9 +957,10 @@ def api_report(id):
 @app.route('/api/notes/<int:id>/comment', methods=['POST'])
 def api_add_comment(id):
     """Onaylı nota öğrenci yorumu/değerlendirmesi ekler."""
+    is_ajax = request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest'
     note = db.session.get(Note, id)
     if not note or (not note.is_approved and not session.get('is_admin')):
-        if _is_json_request():
+        if is_ajax:
             return jsonify({'success': False, 'message': 'Not bulunamadı.'}), 404
         flash('Not bulunamadı.', 'danger')
         return redirect(url_for('index'))
@@ -969,10 +970,10 @@ def api_add_comment(id):
     content = data.get('content', '').strip()
 
     if not content:
-        if _is_json_request():
+        if is_ajax:
             return jsonify({'success': False, 'message': 'Yorum metni boş olamaz.'}), 400
         flash('Lütfen bir yorum veya değerlendirme yazınız.', 'warning')
-        return redirect(url_for('note_detail', id=id))
+        return redirect(url_for('note_detail', id=id) + '#commentsSection')
 
     comment = Comment(
         note_id=note.id,
@@ -982,7 +983,7 @@ def api_add_comment(id):
     db.session.add(comment)
     db.session.commit()
 
-    if _is_json_request():
+    if is_ajax:
         return jsonify({
             'success': True,
             'message': 'Yorumunuz başarıyla paylaşıldı!',
@@ -990,7 +991,7 @@ def api_add_comment(id):
         })
 
     flash('Yorumunuz başarıyla paylaşıldı!', 'success')
-    return redirect(url_for('note_detail', id=id))
+    return redirect(url_for('note_detail', id=id) + '#commentsSection')
 
 
 @app.route('/api/notes', methods=['GET'])

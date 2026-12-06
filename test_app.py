@@ -497,11 +497,16 @@ def test_note_detail_and_comment_flow(client):
     assert "Bu Derse Ait Diğer Kaynaklar".encode('utf-8') in res_detail.data
     assert "Şu anda bu derse ait başka bir kaynak bulunmuyor.".encode('utf-8') in res_detail.data
 
-    comment_res = client.post('/api/notes/1/comment', data={
+    redir_res = client.post('/api/notes/1/comment', data={
         'author_name': 'Test Ogrencisi',
         'content': 'Harika bir ozet, tesekkurler!'
-    }, follow_redirects=True)
+    }, headers={'Accept': 'text/html'}, follow_redirects=False)
+    assert redir_res.status_code == 302
+    assert '/not/1#commentsSection' in redir_res.headers['Location']
+
+    comment_res = client.get('/not/1')
     assert comment_res.status_code == 200
+    assert 'text/html' in comment_res.headers['Content-Type']
     assert b"Harika bir ozet" in comment_res.data
     assert b"Test Ogrencisi" in comment_res.data
 
