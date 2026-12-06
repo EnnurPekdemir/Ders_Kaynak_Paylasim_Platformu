@@ -7,10 +7,19 @@
     <!-- BAŞLIK & ÜST BİLGİ -->
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-3 border-bottom">
         <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                 <span class="badge bg-dark px-3 py-2 fs-6">
                     <i class="fa-solid fa-shield-halved text-warning me-1"></i> Moderatör & Admin Paneli
                 </span>
+                {% if db_dialect == 'postgresql' and cloud_storage_active %}
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                    <i class="fa-solid fa-cloud-check me-1"></i> Kalıcı Bulut Modu (PostgreSQL + Supabase Storage)
+                </span>
+                {% else %}
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2" title="Canlıda verilerin silinmemesi için Render Environment Variables içine DATABASE_URL ve SUPABASE_* anahtarlarını ekleyin.">
+                    <i class="fa-solid fa-hard-drive me-1"></i> Yerel Mod ({{ db_dialect|upper }} + Yerel Disk)
+                </span>
+                {% endif %}
             </div>
             <h2 class="fw-bold text-dark mb-0">İçerik Onay ve Denetim Merkezi</h2>
             <p class="text-muted small mb-0 mt-1">PDF içeriklerini siteden indirmeden baştan sona inceleyin, bilgilerini düzenleyin, onaylayın veya denetleyin.</p>

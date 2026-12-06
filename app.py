@@ -1172,6 +1172,9 @@ def admin_dashboard():
     recent_comments = Comment.query.order_by(desc(Comment.created_at)).limit(50).all()
     all_requests = NoteRequest.query.order_by(NoteRequest.is_fulfilled.asc(), desc(NoteRequest.created_at)).limit(50).all()
 
+    db_dialect = db.engine.dialect.name
+    cloud_storage_active = storage.is_cloud_enabled(app)
+
     return render_template(
         'admin_dashboard.html',
         pending_notes=pending_notes,
@@ -1185,6 +1188,8 @@ def admin_dashboard():
         reported_count=len(reported_notes),
         comments_count=len(recent_comments),
         requests_count=len(all_requests),
+        db_dialect=db_dialect,
+        cloud_storage_active=cloud_storage_active,
     )
 
 
