@@ -73,7 +73,7 @@ function initThemeToggle() {
 /* ==========================================================================
    TOAST BİLDİRİM YARDIMCISI (XSS Güvenli)
    ========================================================================== */
-function showToast(message, type = 'info') {
+function showToast(message, type = 'info', durationMs = 4500) {
     let container = document.getElementById('toast-container');
     if (!container) {
         container = document.createElement('div');
@@ -112,7 +112,7 @@ function showToast(message, type = 'info') {
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(10px)';
         setTimeout(() => toast.remove(), 300);
-    }, 3800);
+    }, durationMs);
 }
 
 /* ==========================================================================
@@ -1202,10 +1202,13 @@ function initUploadDropzone() {
                 const result = await response.json();
 
                 if (response.ok && result.success) {
-                    showToast(result.message, 'success');
+                    showToast(result.message, 'success', 5500);
+                    if (submitBtn) {
+                        submitBtn.innerHTML = '<i class="fa-solid fa-circle-check me-2"></i>Yüklendi! Ana sayfaya yönlendiriliyor...';
+                    }
                     setTimeout(() => {
                         window.location.href = '/';
-                    }, 1200);
+                    }, 4200);
                 } else {
                     showToast(result.message || 'Yükleme sırasında bir hata oluştu.', 'error');
                     if (submitBtn) {

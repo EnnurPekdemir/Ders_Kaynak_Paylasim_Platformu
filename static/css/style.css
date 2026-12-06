@@ -874,23 +874,76 @@ main {
   cursor: pointer;
 }
 
-.btn-vote:hover {
-  background: var(--neutral-surface-2);
-  color: var(--neutral-heading);
+.btn-vote[data-vote-type="up"] {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #059669;
 }
 
-.btn-vote.voted-up {
-  background: var(--lvl-1-bg);
-  color: var(--lvl-1-color);
-  border-color: rgba(16, 185, 129, 0.4);
+.btn-vote[data-vote-type="up"]:hover {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #047857;
+}
+
+.btn-vote[data-vote-type="down"] {
+  background: rgba(239, 68, 68, 0.07);
+  border-color: rgba(239, 68, 68, 0.32);
+  color: #dc2626;
+}
+
+.btn-vote[data-vote-type="down"]:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.52);
+  color: #b91c1c;
+}
+
+[data-theme="dark"] .btn-vote[data-vote-type="up"] {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(52, 211, 153, 0.38);
+  color: #34d399;
+}
+
+[data-theme="dark"] .btn-vote[data-vote-type="up"]:hover {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(52, 211, 153, 0.6);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .btn-vote[data-vote-type="down"] {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #f87171;
+}
+
+[data-theme="dark"] .btn-vote[data-vote-type="down"]:hover {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #fca5a5;
+}
+
+.btn-vote.voted-up,
+[data-theme="dark"] .btn-vote.voted-up {
+  background: rgba(16, 185, 129, 0.24);
+  color: #047857;
+  border-color: #10b981;
   font-weight: 700;
 }
 
-.btn-vote.voted-down {
-  background: var(--exam-final-bg);
-  color: var(--exam-final-color);
-  border-color: rgba(220, 38, 38, 0.4);
+[data-theme="dark"] .btn-vote.voted-up {
+  color: #6ee7b7;
+}
+
+.btn-vote.voted-down,
+[data-theme="dark"] .btn-vote.voted-down {
+  background: rgba(239, 68, 68, 0.22);
+  color: #b91c1c;
+  border-color: #ef4444;
   font-weight: 700;
+}
+
+[data-theme="dark"] .btn-vote.voted-down {
+  color: #fca5a5;
 }
 
 .btn-report {
