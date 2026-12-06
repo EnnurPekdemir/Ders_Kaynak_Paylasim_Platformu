@@ -52,15 +52,28 @@
                 </div>
 
                 {% if note.files and note.files|length > 1 %}
-                <div class="px-3 py-2 border-bottom bg-light d-flex align-items-center gap-2 flex-wrap" id="detailFileSwitcher">
-                    <span class="small fw-bold text-secondary me-1"><i class="fa-solid fa-layer-group text-teal me-1"></i>Paketteki PDF'ler ({{ note.files|length }}):</span>
-                    {% for nf in note.files %}
-                    <button type="button"
-                            class="btn btn-sm {% if loop.first %}btn-primary-action{% else %}btn-outline-action{% endif %} py-1 px-2 detail-file-tab"
-                            data-preview-url="{{ url_for('preview_note', id=note.id, file_id=nf.id) }}">
-                        {{ loop.index }}. {{ nf.original_name|truncate(26) }} ({{ nf.page_count }}s)
-                    </button>
-                    {% endfor %}
+                <div class="px-3 py-2 border-bottom bg-light d-flex align-items-center justify-content-between gap-2 flex-wrap" id="detailFileSwitcher">
+                    <label for="detailFileSelect" class="small fw-bold text-secondary mb-0 d-flex align-items-center gap-1 flex-shrink-0">
+                        <i class="fa-solid fa-layer-group text-teal"></i>
+                        <span>Paketteki PDF'ler ({{ note.files|length }}):</span>
+                    </label>
+                    <div class="d-flex align-items-center gap-2 flex-grow-1 justify-content-end" style="min-width: 220px;">
+                        <select id="detailFileSelect" class="form-select form-select-sm" style="max-width: 440px;">
+                            {% for nf in note.files %}
+                            <option value="{{ url_for('preview_note', id=note.id, file_id=nf.id) }}"
+                                    data-download-url="{{ url_for('download_note_single_file', id=note.id, file_id=nf.id) }}"
+                                    {% if loop.first %}selected{% endif %}>
+                                {{ loop.index }}/{{ note.files|length }} — {{ nf.original_name }} ({{ nf.page_count }} Sayfa • {{ nf.formatted_size }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <a href="{{ url_for('download_note_single_file', id=note.id, file_id=note.files[0].id) }}"
+                           id="detailSingleFileDownloadBtn"
+                           class="btn btn-sm btn-outline-action flex-shrink-0"
+                           title="Seçili PDF'i indir">
+                            <i class="fa-solid fa-download"></i>
+                        </a>
+                    </div>
                 </div>
                 {% endif %}
 
@@ -84,6 +97,10 @@
                             <i class="fa-solid fa-building-columns me-1 text-teal"></i>{{ note.department }}
                         </span>
                     </div>
+
+                    <span class="small text-muted" title="Eklenme Dönemi">
+                        <i class="fa-regular fa-calendar me-1"></i>{{ note.formatted_date }}
+                    </span>
                 </div>
 
                 <h1 class="h3 fw-bold text-dark mb-2">{{ note.title }}</h1>
@@ -110,7 +127,7 @@
                     </div>
                     <div class="col-3">
                         <div class="small text-muted">Sayfa</div>
-                        <div class="fw-bold text-dark">{{ note.page_count or 1 }} PDF</div>
+                        <div class="fw-bold text-dark">{% if note.file_count > 1 %}{{ note.file_count }} PDF • {% endif %}{{ note.page_count or 1 }} Sayfa</div>
                     </div>
                     <div class="col-3">
                         <div class="small text-muted">Net Beğeni</div>
@@ -165,7 +182,7 @@
                                 <span class="fw-bold text-dark small">{{ c.author_name }}</span>
                             </div>
                             <span class="text-muted" style="font-size: 0.78rem;">
-                                <i class="fa-regular fa-clock me-1"></i>{{ c.formatted_date }}
+                                <i class="fa-regular fa-calendar me-1"></i>{{ c.formatted_date }}
                             </span>
                         </div>
                         <p class="text-secondary small mb-0 ps-4 ms-2" style="white-space: pre-line;">{{ c.content }}</p>
@@ -287,26 +304,24 @@
     document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById('detailPdfContainer');
         const newTabBtn = document.getElementById('detailNewTabBtn');
+        const fileSelect = document.getElementById('detailFileSelect');
+        const singleDownloadBtn = document.getElementById('detailSingleFileDownloadBtn');
         if (container && typeof renderPdfIntoContainer === 'function') {
             renderPdfIntoContainer(container, container.dataset.pdfUrl);
         }
 
-        document.querySelectorAll('.detail-file-tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                const url = tab.dataset.previewUrl;
-                if (!url || !container) return;
-                document.querySelectorAll('.detail-file-tab').forEach(t => {
-                    t.classList.remove('btn-primary-action');
-                    t.classList.add('btn-outline-action');
-                });
-                tab.classList.remove('btn-outline-action');
-                tab.classList.add('btn-primary-action');
-                if (newTabBtn) newTabBtn.href = url;
-                if (typeof renderPdfIntoContainer === 'function') {
+        if (fileSelect) {
+            fileSelect.addEventListener('change', () => {
+                const url = fileSelect.value;
+                const selectedOpt = fileSelect.options[fileSelect.selectedIndex];
+                const dlUrl = selectedOpt ? selectedOpt.dataset.downloadUrl : '';
+                if (newTabBtn && url) newTabBtn.href = url;
+                if (singleDownloadBtn && dlUrl) singleDownloadBtn.href = dlUrl;
+                if (url && container && typeof renderPdfIntoContainer === 'function') {
                     renderPdfIntoContainer(container, url);
                 }
             });
-        });
+        }
 
         document.getElementById('btnCopyNoteLink')?.addEventListener('click', function () {
             const link = this.dataset.link || window.location.href;

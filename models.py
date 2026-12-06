@@ -8,7 +8,7 @@ def get_utc_now():
     return datetime.now(timezone.utc)
 
 
-def format_turkish_datetime(dt, include_time: bool = False) -> str:
+def format_turkish_datetime(dt, include_time: bool = False, month_year_only: bool = False) -> str:
     if not dt:
         return ""
     months = [
@@ -16,6 +16,8 @@ def format_turkish_datetime(dt, include_time: bool = False) -> str:
         "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
     ]
     month_name = months[dt.month - 1]
+    if month_year_only:
+        return f"{month_name} {dt.year}"
     base = f"{dt.day} {month_name} {dt.year}"
     if include_time:
         return f"{base} {dt.strftime('%H:%M')}"
@@ -104,8 +106,8 @@ class Note(db.Model):
 
     @property
     def formatted_date(self):
-        """Türkçe formatında tarih çıktısı"""
-        return format_turkish_datetime(self.created_at, include_time=False)
+        """Türkçe formatında Ay ve Yıl çıktısı"""
+        return format_turkish_datetime(self.created_at, month_year_only=True)
 
     @property
     def badge_class_for_level(self):
@@ -226,7 +228,7 @@ class Comment(db.Model):
 
     @property
     def formatted_date(self):
-        return format_turkish_datetime(self.created_at, include_time=True)
+        return format_turkish_datetime(self.created_at, month_year_only=True)
 
     def to_dict(self):
         return {
@@ -263,7 +265,7 @@ class NoteReport(db.Model):
 
     @property
     def formatted_date(self):
-        return format_turkish_datetime(self.created_at, include_time=True)
+        return format_turkish_datetime(self.created_at, month_year_only=True)
 
     def __repr__(self):
         return f"<NoteReport {self.id} on Note {self.note_id}: {self.reason}>"
@@ -289,7 +291,7 @@ class NoteRequest(db.Model):
 
     @property
     def formatted_date(self):
-        return format_turkish_datetime(self.created_at, include_time=False)
+        return format_turkish_datetime(self.created_at, month_year_only=True)
 
     @property
     def badge_class_for_level(self):

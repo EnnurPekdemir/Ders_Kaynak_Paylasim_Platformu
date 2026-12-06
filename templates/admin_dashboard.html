@@ -336,6 +336,7 @@
                                                     data-note-id="{{ note.id }}"
                                                     data-note-title="{{ note.course_code }} - {{ note.title }}"
                                                     data-file-type="{{ note.file_type }}"
+                                                    data-file-count="{{ note.file_count }}"
                                                     data-admin-mode="1"
                                                     data-is-approved="{{ 1 if note.is_approved else 0 }}"
                                                     title="Önizle">
@@ -550,7 +551,7 @@
                             <select class="form-select filter-select" id="editExamType" name="exam_type" required>
                                 <option value="Vize">Vize</option>
                                 <option value="Final">Final</option>
-                                <option value="Genel">Genel</option>
+                                <option value="Genel">Genel Ders Notu</option>
                             </select>
                         </div>
                     </div>

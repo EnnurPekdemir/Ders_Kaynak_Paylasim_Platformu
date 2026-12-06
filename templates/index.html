@@ -253,6 +253,7 @@
                             <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">{{ note.department }}</span>
                             <span><i class="fa-solid fa-download me-1 text-teal"></i>{{ note.download_count }}</span>
                             <span><i class="fa-solid fa-hard-drive me-1"></i>{{ note.formatted_size }}</span>
+                            <span><i class="fa-regular fa-calendar me-1"></i>{{ note.formatted_date }}</span>
                         </div>
                     </div>
 
@@ -353,7 +354,7 @@
                     </div>
 
                     <div>
-                        <!-- Meta Bilgi Şeridi (İndirme ve Boyut) -->
+                        <!-- Meta Bilgi Şeridi (İndirme, Boyut, Dönem) -->
                         <div class="note-meta-row">
                             <div class="d-flex align-items-center gap-3">
                                 <span title="İndirme Sayısı">
@@ -363,6 +364,9 @@
                                     <i class="fa-solid fa-hard-drive me-1 text-muted"></i> {{ note.formatted_size }}
                                 </span>
                             </div>
+                            <span class="small text-muted" title="Eklenme Dönemi">
+                                {{ note.formatted_date }}
+                            </span>
                         </div>
 
                         <!-- Oylama ve Hata Bildirimi Butonları -->

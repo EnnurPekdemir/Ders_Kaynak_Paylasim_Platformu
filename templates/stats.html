@@ -205,6 +205,7 @@
                                             data-note-id="{{ note.id }}"
                                             data-note-title="{{ note.course_code }} - {{ note.title }}"
                                             data-file-type="{{ note.file_type }}"
+                                            data-file-count="{{ note.file_count }}"
                                             title="Önizle"
                                         >
                                             <i class="fa-solid fa-eye"></i>
@@ -244,13 +245,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const rawData = document.getElementById('chartData');
     if (!rawData || typeof Chart === 'undefined') return;
     const statsData = JSON.parse(rawData.textContent);
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const textColor = isDark ? '#cbd5e1' : '#475569';
-    const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)';
+    const isDarkTheme = () => document.documentElement.getAttribute('data-theme') === 'dark';
+    const getThemeColors = () => {
+        const dark = isDarkTheme();
+        return {
+            textColor: dark ? '#cbd5e1' : '#475569',
+            gridColor: dark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)',
+        };
+    };
+
+    const { textColor, gridColor } = getThemeColors();
+    const charts = [];
 
     const classCtx = document.getElementById('classChart');
     if (classCtx) {
-        new Chart(classCtx, {
+        charts.push(new Chart(classCtx, {
             type: 'bar',
             data: {
                 labels: ['1. Sınıf', '2. Sınıf', '3. Sınıf', '4. Sınıf'],
@@ -270,12 +279,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } }
                 }
             }
-        });
+        }));
     }
 
     const examCtx = document.getElementById('examChart');
     if (examCtx) {
-        new Chart(examCtx, {
+        charts.push(new Chart(examCtx, {
             type: 'doughnut',
             data: {
                 labels: ['Vize Notu', 'Final Notu', 'Genel Ders Notu'],
@@ -291,12 +300,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 plugins: { legend: { position: 'bottom', labels: { color: textColor } } },
                 cutout: '65%'
             }
-        });
+        }));
     }
 
     const deptCtx = document.getElementById('deptChart');
     if (deptCtx) {
-        new Chart(deptCtx, {
+        charts.push(new Chart(deptCtx, {
             type: 'pie',
             data: {
                 labels: statsData.deptLabels,
@@ -311,8 +320,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 maintainAspectRatio: false,
                 plugins: { legend: { position: 'bottom', labels: { color: textColor } } }
             }
-        });
+        }));
     }
+
+    const observer = new MutationObserver(() => {
+        const colors = getThemeColors();
+        charts.forEach(chart => {
+            if (chart.options?.plugins?.legend?.labels) {
+                chart.options.plugins.legend.labels.color = colors.textColor;
+            }
+            if (chart.options?.scales?.x?.ticks) {
+                chart.options.scales.x.ticks.color = colors.textColor;
+            }
+            if (chart.options?.scales?.y?.ticks) {
+                chart.options.scales.y.ticks.color = colors.textColor;
+            }
+            if (chart.options?.scales?.y?.grid) {
+                chart.options.scales.y.grid.color = colors.gridColor;
+            }
+            chart.update('none');
+        });
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 });
 </script>
 {% endblock %}

@@ -158,6 +158,16 @@ def get_file_extension(filename: str) -> str:
     return ''
 
 
+_TR_ASCII_TABLE = str.maketrans('İIıŞşĞğÜüÖöÇç', 'IIiSsGgUuOoCc')
+
+
+def _ascii_safe_filename(raw_text: str, fallback: str = 'belge') -> str:
+    """Türkçe karakterleri ASCII karşılığına çevirerek güvenli dosya adı döndürür."""
+    mapped = (raw_text or '').translate(_TR_ASCII_TABLE).replace(' ', '_')
+    cleaned = secure_filename(mapped)
+    return cleaned or fallback
+
+
 def folded_col(col):
     """Veritabanı motoruna göre Türkçe karakter duyarsız sütun ifadesi döndürür."""
     if db.engine.dialect.name == 'sqlite':
@@ -525,8 +535,8 @@ def download_note(id):
     note.download_count += 1
     db.session.commit()
 
-    clean_course = secure_filename(note.course_code) or "DERS"
-    clean_title = secure_filename(note.title.replace(' ', '_')) or "Not"
+    clean_course = _ascii_safe_filename(note.course_code, "DERS")
+    clean_title = _ascii_safe_filename(note.title, "Not")
 
     note_files = note.files or []
     if len(note_files) > 1:
@@ -589,7 +599,7 @@ def download_note_single_file(id, file_id):
     note.download_count += 1
     db.session.commit()
 
-    clean_name = secure_filename(nf.original_name) or f"belge_{nf.id}.pdf"
+    clean_name = _ascii_safe_filename(nf.original_name, f"belge_{nf.id}.pdf")
     if not clean_name.lower().endswith('.pdf'):
         clean_name += '.pdf'
 
@@ -623,7 +633,7 @@ def preview_note(id):
         app,
         target_path,
         as_attachment=False,
-        download_name=f"{secure_filename(note.course_code) or 'not'}.pdf",
+        download_name=f"{_ascii_safe_filename(note.course_code, 'not')}.pdf",
         mimetype='application/pdf',
     )
 

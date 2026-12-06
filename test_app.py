@@ -542,3 +542,43 @@ def test_related_notes_strictly_same_course(client):
     assert b"Ayni Dersin Ikinci Notu" in res.data
     assert b"Farkli Dersin Notu" not in res.data
     assert b"api.whatsapp.com" not in res.data
+    assert b"2 Sayfa" in res.data
+
+
+def test_month_year_date_format_and_ascii_download_filename(client):
+    """Not/yorum/istek tarihleri yalnızca Ay + Yıl olmalı ve indirilen dosya adı Türkçe karakterleri korumalıdır."""
+    from datetime import datetime, timezone
+    from models import format_turkish_datetime
+
+    sample_dt = datetime(2025, 11, 14, 9, 30, tzinfo=timezone.utc)
+    assert format_turkish_datetime(sample_dt, month_year_only=True) == "Kasım 2025"
+
+    with app.app_context():
+        note = Note(
+            title="Ayrık Matematik Özeti",
+            department="Bilgisayar Mühendisliği",
+            course_code="3301258",
+            course_name="AYRIK MATEMATİK",
+            class_level=1,
+            exam_type="Vize",
+            file_path="test_bil101.pdf",
+            file_type="pdf",
+            file_size=1234,
+            page_count=5,
+            is_approved=True,
+            created_at=sample_dt,
+        )
+        db.session.add(note)
+        db.session.commit()
+        nid = note.id
+        assert note.formatted_date == "Kasım 2025"
+
+    res_home = client.get('/')
+    assert res_home.status_code == 200
+    assert "Kasım 2025".encode('utf-8') in res_home.data
+    assert "14 Kasım 2025".encode('utf-8') not in res_home.data
+
+    with client.get(f'/download/{nid}') as dl:
+        assert dl.status_code == 200
+        disp = dl.headers.get('Content-Disposition', '')
+        assert 'Ayrik_Matematik_Ozeti.pdf' in disp
