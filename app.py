@@ -318,7 +318,7 @@ def _process_uploaded_files(uploaded_files) -> tuple[list[dict], int, int, str, 
 
 @app.route('/')
 def index():
-    """Ana sayfa: Onaylanmış notları listeleme, Türkçe duyarsız arama, klasör görünümü ve sayfalama."""
+    """Ana sayfa: Onaylanmış notları listeleme, Türkçe duyarsız arama, kart/liste görünümü ve sayfalama."""
     base_query = Note.query.filter_by(is_approved=True)
 
     search_q = request.args.get('q', '').strip()
@@ -328,7 +328,7 @@ def index():
     exam_type = request.args.get('exam_type', '').strip()
     sort_by = request.args.get('sort', 'newest').strip()
     view_mode = request.args.get('view', 'cards').strip()
-    if view_mode not in ('cards', 'folders'):
+    if view_mode not in ('cards', 'list'):
         view_mode = 'cards'
     page = max(1, request.args.get('page', 1, type=int))
 
@@ -337,38 +337,9 @@ def index():
     )
     filtered_query = _apply_note_sort(filtered_query, sort_by)
 
-    per_page = 12
+    per_page = 20 if view_mode == 'list' else 16
     pagination = filtered_query.paginate(page=page, per_page=per_page, error_out=False)
     notes = pagination.items
-
-    # Klasör görünümü için ders bazlı özet
-    course_folders = []
-    if view_mode == 'folders' and not course_code:
-        folder_rows = _apply_note_filters(
-            Note.query.filter_by(is_approved=True),
-            search_q, department, class_level, exam_type, ''
-        ).with_entities(
-            Note.department,
-            Note.class_level,
-            Note.course_code,
-            Note.course_name,
-            func.count(Note.id).label('note_count'),
-            func.coalesce(func.sum(Note.download_count), 0).label('total_downloads'),
-        ).group_by(
-            Note.department, Note.class_level, Note.course_code, Note.course_name
-        ).order_by(
-            Note.department.asc(), Note.class_level.asc(), Note.course_code.asc()
-        ).all()
-
-        for row in folder_rows:
-            course_folders.append({
-                'department': row.department,
-                'class_level': row.class_level,
-                'course_code': row.course_code,
-                'course_name': row.course_name,
-                'note_count': row.note_count,
-                'total_downloads': int(row.total_downloads or 0),
-            })
 
     # Genel İstatistikler (Sadece onaylı notlar)
     total_notes = Note.query.filter_by(is_approved=True).count()
@@ -382,7 +353,6 @@ def index():
         pagination=pagination,
         total_matched=pagination.total,
         view_mode=view_mode,
-        course_folders=course_folders,
         total_notes=total_notes,
         total_downloads=total_downloads,
         total_courses=total_courses,

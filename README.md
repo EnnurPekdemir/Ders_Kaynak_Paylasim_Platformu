@@ -10,7 +10,7 @@
 - **Yalnızca PDF Standardı + Çoklu PDF (20 Dosyaya Kadar, Maks. 25 MB) & Toplu ZIP İndirme:** Platformda yalnızca `.pdf` belgeleri kabul edilir ve depolanır. Öğrenciler tek bir PDF yükleyebileceği gibi haftalık slaytlar/notlar için **tek seferde en fazla 20 PDF** (toplam maks. **25 MB**) yükleyebilir; birden fazla PDF içeren kaynaklar tek tıkla **ZIP arşivi** veya dosya dosya indirilebilir.
 - **Sitede Tam PDF Okuyucu (PDF.js) & İlk Sayfa Küçük Resmi:** Notlar indirilmeden önce kartlarda ilk sayfa önizlemesi ve sayfa sayısı görünür; detay sayfasında ve önizleme modalında tüm sayfalar kaydırılabilir PDF okuyucuyla incelenir.
 - **Bologna Ders Kataloğu & Aranabilir Ders Seçici:** Teknoloji Fakültesi bölümlerinin 1–4. sınıf Bologna müfredatıyla Türkçe karakter duyarsız anlık ders arama.
-- **Kart Görünümü + Ders Klasörleri + Sayfalama:** İster en yeni/popüler kartlar halinde, ister **Bölüm / Sınıf / Ders** klasör yapısı içinde gezinme.
+- **Kart Görünümü (4'lü Kompakt) + Liste Görünümü + Sayfalama:** Önizlemeli 4'lü kart ızgarası veya hızlı taranabilen kompakt liste görünümü arasında geçiş.
 - **Anonim Not İstek Panosu (`/not-istekleri`):** Eksik notlar için istek açma, *"Ben de Arıyorum"* oylaması ve doğrudan isteğe bağlı not yükleme (admin onayladığında istek otomatik karşılandı işaretlenir).
 - **Kapsamlı Yönetici Moderasyon Paneli (`/admin`):**
   - PDF içeriğinin tamamını indirmeden sitede inceleyip tek tıkla onaylama,

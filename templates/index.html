@@ -190,32 +190,26 @@
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
             <div>
                 <h2 class="h4 fw-bold text-dark mb-1">
-                    {% if view_mode == 'folders' and not current_course_code %}
-                    Ders Klasörleri
-                    {% elif current_course_code %}
+                    {% if current_course_code %}
                     {{ current_course_code }} Dersine Ait Notlar
                     {% else %}
                     Mevcut Ders Notları
                     {% endif %}
                 </h2>
                 <p class="text-muted small mb-0">
-                    {% if view_mode == 'folders' and not current_course_code %}
-                    Toplam <strong>{{ course_folders|length }}</strong> ders klasöründe <strong>{{ total_matched }}</strong> adet PDF not bulunuyor.
-                    {% else %}
                     Toplam <strong>{{ total_matched }}</strong> adet PDF kaynak listeleniyor.
-                    {% endif %}
                 </p>
             </div>
 
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <div class="btn-group" role="group" aria-label="Görünüm Modu">
-                    <a href="{{ url_for('index', view='cards', department=current_department, q=current_search, class_level=current_class, exam_type=current_exam, sort=current_sort) }}"
-                       class="btn btn-sm btn-outline-action {% if view_mode == 'cards' or current_course_code %}active{% endif %}">
+                    <a href="{{ url_for('index', view='cards', department=current_department, course_code=current_course_code, q=current_search, class_level=current_class, exam_type=current_exam, sort=current_sort) }}"
+                       class="btn btn-sm btn-outline-action {% if view_mode != 'list' %}active{% endif %}">
                         <i class="fa-solid fa-grip me-1"></i> Kart Görünümü
                     </a>
-                    <a href="{{ url_for('index', view='folders', department=current_department, q=current_search, class_level=current_class, exam_type=current_exam, sort=current_sort) }}"
-                       class="btn btn-sm btn-outline-action {% if view_mode == 'folders' and not current_course_code %}active{% endif %}">
-                        <i class="fa-solid fa-folder-tree me-1"></i> Ders Klasörleri
+                    <a href="{{ url_for('index', view='list', department=current_department, course_code=current_course_code, q=current_search, class_level=current_class, exam_type=current_exam, sort=current_sort) }}"
+                       class="btn btn-sm btn-outline-action {% if view_mode == 'list' %}active{% endif %}">
+                        <i class="fa-solid fa-list me-1"></i> Liste Görünümü
                     </a>
                 </div>
 
@@ -225,54 +219,79 @@
             </div>
         </div>
 
-        {% if view_mode == 'folders' and not current_course_code %}
-            {% if course_folders %}
-            <div class="folder-grid">
-                {% for folder in course_folders %}
-                <a href="{{ url_for('index', view='cards', course_code=folder.course_code, department=folder.department) }}" class="folder-card">
-                    <div class="d-flex align-items-start gap-3">
-                        <div class="folder-icon-box">
-                            <i class="fa-solid fa-folder-open"></i>
+        {% if notes %}
+            {% if view_mode == 'list' %}
+            <div class="notes-list">
+                {% for note in notes %}
+                <div class="note-list-item">
+                    <a href="{{ url_for('note_detail', id=note.id) }}" class="note-list-thumb flex-shrink-0" title="{{ note.title }}">
+                        {% if note.thumb_path %}
+                        <img src="{{ url_for('thumbnail_note', id=note.id) }}" alt="{{ note.title }} önizleme" loading="lazy">
+                        {% else %}
+                        <i class="fa-solid fa-file-pdf text-danger fs-4"></i>
+                        {% endif %}
+                    </a>
+
+                    <div class="min-w-0 flex-grow-1">
+                        <div class="d-flex align-items-center flex-wrap gap-1 mb-1">
+                            <span class="course-code-tag">{{ note.course_code }}</span>
+                            <span class="badge-custom {{ note.badge_class_for_level }}">{{ note.class_level }}. Sınıf</span>
+                            <span class="badge-custom {{ note.badge_class_for_exam }}">{{ note.exam_type }}</span>
+                            {% if note.file_count > 1 %}
+                            <span class="badge-custom badge-file-pdf"><i class="fa-solid fa-layer-group"></i> {{ note.file_count }} PDF • {{ note.page_count or 1 }} Sayfa</span>
+                            {% else %}
+                            <span class="badge-custom badge-file-pdf"><i class="fa-solid fa-file-pdf"></i> PDF • {{ note.page_count or 1 }} Sayfa</span>
+                            {% endif %}
                         </div>
-                        <div class="min-w-0 flex-grow-1">
-                            <div class="d-flex align-items-center justify-content-between gap-2 mb-1 flex-wrap">
-                                <span class="course-code-tag">{{ folder.course_code }}</span>
-                                <span class="badge-custom badge-lvl-{{ folder.class_level }}">{{ folder.class_level }}. Sınıf</span>
-                            </div>
-                            <h3 class="folder-course-title text-dark mb-1" title="{{ folder.course_name }}">{{ folder.course_name }}</h3>
-                            <div class="small text-muted text-truncate">{{ folder.department }}</div>
+
+                        <h3 class="note-list-title mb-1" title="{{ note.title }}">
+                            <a href="{{ url_for('note_detail', id=note.id) }}" class="text-decoration-none text-dark hover-teal">{{ note.title }}</a>
+                        </h3>
+
+                        <div class="d-flex align-items-center flex-wrap gap-2 small text-muted">
+                            <span class="text-teal fw-semibold"><i class="fa-solid fa-book-open me-1"></i>{{ note.course_name }}</span>
+                            <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">{{ note.department }}</span>
+                            <span><i class="fa-solid fa-download me-1 text-teal"></i>{{ note.download_count }}</span>
+                            <span><i class="fa-solid fa-hard-drive me-1"></i>{{ note.formatted_size }}</span>
                         </div>
                     </div>
-                    <div class="d-flex align-items-center justify-content-between pt-2 border-top small text-muted">
-                        <span><i class="fa-solid fa-file-pdf text-danger me-1"></i><strong>{{ folder.note_count }}</strong> PDF Not</span>
-                        <span><i class="fa-solid fa-download text-teal me-1"></i>{{ folder.total_downloads }} indirme</span>
+
+                    <div class="note-list-actions flex-shrink-0">
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" class="btn-vote" data-note-id="{{ note.id }}" data-vote-type="up" title="Faydalı Buldum">
+                                <i class="fa-regular fa-thumbs-up"></i>
+                                <span class="vote-count">{{ note.upvotes }}</span>
+                            </button>
+                            <button type="button" class="btn-vote" data-note-id="{{ note.id }}" data-vote-type="down" title="Yetersiz Buldum">
+                                <i class="fa-regular fa-thumbs-down"></i>
+                                <span class="vote-count">{{ note.downvotes }}</span>
+                            </button>
+                            <button type="button" class="btn-report" data-note-id="{{ note.id }}" data-note-title="{{ note.course_code }} - {{ note.title }}" title="Hatalı veya uygunsuz içerik bildir">
+                                <i class="fa-regular fa-flag"></i>
+                            </button>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-1">
+                            <a href="{{ url_for('note_detail', id=note.id) }}" class="btn btn-sm btn-outline-action" title="Not Detayları">
+                                <i class="fa-solid fa-circle-info"></i> Detay
+                            </a>
+                            <button type="button" class="btn btn-sm btn-outline-action btn-preview"
+                                    data-note-id="{{ note.id }}"
+                                    data-note-title="{{ note.course_code }} - {{ note.title }}"
+                                    data-file-type="{{ note.file_type }}"
+                                    data-file-count="{{ note.file_count }}">
+                                <i class="fa-solid fa-eye"></i> Önizle
+                            </button>
+                            <a href="{{ url_for('download_note', id=note.id) }}" class="btn btn-sm btn-primary-action">
+                                <i class="fa-solid fa-download"></i> {% if note.file_count > 1 %}ZIP{% else %}İndir{% endif %}
+                            </a>
+                        </div>
                     </div>
-                </a>
+                </div>
                 {% endfor %}
             </div>
             {% else %}
-            <div class="empty-state bg-white rounded-4 border p-5">
-                <i class="fa-regular fa-folder-open empty-state-icon"></i>
-                <h3 class="h5 fw-bold text-dark mt-2">Eşleşen Ders Klasörü Bulunamadı</h3>
-                <p class="text-muted small mx-auto" style="max-width: 480px;">
-                    Arama kriterlerinize uygun ders notu henüz yüklenmemiş. Filtreleri temizleyebilir, not isteği oluşturabilir veya ilk notu siz paylaşabilirsiniz.
-                </p>
-                <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
-                    <a href="{{ url_for('index', view='folders') }}" class="btn btn-outline-action">
-                        <i class="fa-solid fa-arrows-rotate me-1"></i> Tüm Klasörleri Göster
-                    </a>
-                    <a href="{{ url_for('requests_page') }}" class="btn btn-outline-action">
-                        <i class="fa-solid fa-hand-point-up me-1"></i> Bu Ders İçin Not İste
-                    </a>
-                    <a href="{{ url_for('upload_page') }}" class="btn btn-primary-action">
-                        <i class="fa-solid fa-cloud-arrow-up me-1"></i> İlk Notu Sen Yükle
-                    </a>
-                </div>
-            </div>
-            {% endif %}
-        {% else %}
-            {% if notes %}
-            <div class="notes-grid">
+            <div class="notes-grid notes-grid-4">
                 {% for note in notes %}
                 <div class="note-card">
                     <div>
@@ -412,6 +431,7 @@
                 </div>
                 {% endfor %}
             </div>
+            {% endif %}
 
             <!-- SAYFALAMA (PAGINATION) -->
             {% if pagination.pages > 1 %}
@@ -440,7 +460,7 @@
             </nav>
             {% endif %}
 
-            {% else %}
+        {% else %}
             <!-- BOŞ DURUM (EMPTY STATE) -->
             <div class="empty-state bg-white rounded-4 border p-5">
                 <i class="fa-regular fa-folder-open empty-state-icon"></i>
@@ -449,7 +469,7 @@
                     Arama kriterlerinize uygun ders notu mevcut değil. Filtreleri temizleyebilir, not isteği açabilir veya elinizdeki notu yükleyerek arkadaşlarınıza yardımcı olabilirsiniz.
                 </p>
                 <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
-                    <a href="{{ url_for('index') }}" class="btn btn-outline-action">
+                    <a href="{{ url_for('index', view=view_mode) }}" class="btn btn-outline-action">
                         <i class="fa-solid fa-arrows-rotate me-1"></i> Tüm Notları Göster
                     </a>
                     <a href="{{ url_for('requests_page') }}" class="btn btn-outline-action">
@@ -460,7 +480,6 @@
                     </a>
                 </div>
             </div>
-            {% endif %}
         {% endif %}
 
     </div>

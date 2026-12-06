@@ -103,14 +103,16 @@ def test_index_filtering_and_turkish_search(client):
     assert "Eşleşen Ders Notu Bulunamadı".encode('utf-8') in res2.data
 
 
-def test_folder_view_and_pagination(client):
-    res_folders = client.get('/?view=folders')
-    assert res_folders.status_code == 200
-    assert b"BIL101" in res_folders.data
-    assert b"Ders Klas" in res_folders.data
+def test_list_view_and_pagination(client):
+    res_list = client.get('/?view=list')
+    assert res_list.status_code == 200
+    assert b"BIL101" in res_list.data
+    assert b"note-list-item" in res_list.data
+    assert "Liste Görünümü".encode('utf-8') in res_list.data
 
-    res_page = client.get('/?page=1')
-    assert res_page.status_code == 200
+    res_cards = client.get('/?view=cards&page=1')
+    assert res_cards.status_code == 200
+    assert b"notes-grid-4" in res_cards.data
 
 
 def test_upload_page_and_stats_page(client):
