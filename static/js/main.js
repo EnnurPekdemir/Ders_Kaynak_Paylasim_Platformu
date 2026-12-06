@@ -4,6 +4,7 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    initPendingToast();
     initThemeToggle();
     initVoteButtons();
     initWantRequestButtons();
@@ -13,6 +14,18 @@ document.addEventListener('DOMContentLoaded', () => {
     initUploadDropzone();
     initFilterLiveSync();
 });
+
+function initPendingToast() {
+    try {
+        const raw = sessionStorage.getItem('suk_pending_toast');
+        if (!raw) return;
+        sessionStorage.removeItem('suk_pending_toast');
+        const payload = JSON.parse(raw);
+        if (payload && payload.message) {
+            showToast(payload.message, payload.type || 'success', payload.duration || 6000);
+        }
+    } catch (e) {}
+}
 
 function getCsrfToken() {
     return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
@@ -1202,13 +1215,19 @@ function initUploadDropzone() {
                 const result = await response.json();
 
                 if (response.ok && result.success) {
-                    showToast(result.message, 'success', 5500);
-                    if (submitBtn) {
-                        submitBtn.innerHTML = '<i class="fa-solid fa-circle-check me-2"></i>Yüklendi! Ana sayfaya yönlendiriliyor...';
-                    }
-                    setTimeout(() => {
+                    try {
+                        sessionStorage.setItem('suk_pending_toast', JSON.stringify({
+                            message: result.message,
+                            type: 'success',
+                            duration: 6000
+                        }));
                         window.location.href = '/';
-                    }, 4200);
+                    } catch (err) {
+                        showToast(result.message, 'success', 6000);
+                        setTimeout(() => {
+                            window.location.href = '/';
+                        }, 1000);
+                    }
                 } else {
                     showToast(result.message || 'Yükleme sırasında bir hata oluştu.', 'error');
                     if (submitBtn) {
