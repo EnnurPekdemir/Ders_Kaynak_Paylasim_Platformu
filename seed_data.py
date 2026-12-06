@@ -131,7 +131,7 @@ SAMPLE_NOTES = [
         "exam_type": "Final",
         "title": "Diyot Karakteristiği, Zener Diyotlar, BJT ve MOSFET Kutuplama",
         "description": "Yarı iletken fiziği, doğrultucu devreler, BJT transistör çalışma bölgeleri ve küçük sinyal eşdeğer modelleri.",
-        "file_type": "jpg",
+        "file_type": "pdf",
         "download_count": 195,
         "upvotes": 52,
         "downvotes": 1,
@@ -159,7 +159,7 @@ SAMPLE_NOTES = [
         "exam_type": "Final",
         "title": "Tristörler, Kontrollü Doğrultucular, DC-DC Kıyıcılar (Buck/Boost)",
         "description": "Anahtarlama kayıpları, PWM tekniği, inverter topolojileri ve endüstriyel güç devreleri formül kartı.",
-        "file_type": "png",
+        "file_type": "pdf",
         "download_count": 180,
         "upvotes": 49,
         "downvotes": 1,
@@ -217,7 +217,7 @@ SAMPLE_NOTES = [
         "exam_type": "Final",
         "title": "Termodinamiğin 1. ve 2. Yasaları, Kapalı ve Açık Sistem Analizleri",
         "description": "Saf maddelerin özellikleri, buhar tabloları kullanımı, entropi değişimi ve Carnot çevrimi problem çözümleri.",
-        "file_type": "png",
+        "file_type": "pdf",
         "download_count": 315,
         "upvotes": 88,
         "downvotes": 3,
@@ -388,6 +388,10 @@ def seed():
         db.session.commit()
         print("Örnek öğrenci yorumları başarıyla eklendi!")
 
+
+
+def seed_database():
+    return seed()
 
 
 if __name__ == '__main__':

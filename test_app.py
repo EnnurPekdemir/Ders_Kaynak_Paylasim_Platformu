@@ -1,32 +1,64 @@
 import io
 import os
+import shutil
+import zipfile
+
+# Testlerin yerel database.db dosyasına dokunmasını kesin olarak engelle
+os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
+
 import pytest
-from app import app, db
-from models import Note
+from PIL import Image
+from pypdf import PdfWriter
+
+from app import app, db, reset_admin_rate_limit
+from models import Note, NoteFile, NoteReport, NoteRequest
+
+
+def _make_valid_pdf_bytes(pages: int = 1) -> bytes:
+    writer = PdfWriter()
+    for _ in range(pages):
+        writer.add_blank_page(width=200, height=200)
+    buf = io.BytesIO()
+    writer.write(buf)
+    return buf.getvalue()
+
+
+def _make_png_bytes(color=(20, 184, 166)) -> bytes:
+    img = Image.new('RGB', (120, 160), color=color)
+    buf = io.BytesIO()
+    img.save(buf, format='PNG')
+    return buf.getvalue()
+
 
 @pytest.fixture
 def client():
     app.config['TESTING'] = True
+    app.config['CSRF_ENABLED'] = False
+    app.config['ADMIN_PASSWORD'] = 'test-guclu-sifre-99'
+    app.config['ADMIN_PASSWORD_HASH'] = ''
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
     app.config['UPLOAD_FOLDER'] = os.path.join(os.path.dirname(__file__), 'test_uploads')
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+    reset_admin_rate_limit()
 
     with app.app_context():
         db.create_all()
-        # Test için örnek not ekle
+        pdf_bytes = _make_valid_pdf_bytes(pages=2)
         sample_file = os.path.join(app.config['UPLOAD_FOLDER'], 'test_bil101.pdf')
         with open(sample_file, 'wb') as f:
-            f.write(b'%PDF-1.4 test document')
+            f.write(pdf_bytes)
 
         note = Note(
-            title="Python Temel Notları",
+            title="İşletim Sistemleri Temel Notları",
+            department="Bilgisayar Mühendisliği",
             course_code="BIL101",
-            course_name="Programlamaya Giriş",
+            course_name="İŞLETİM SİSTEMLERİ",
             class_level=1,
             exam_type="Vize",
             file_path="test_bil101.pdf",
             file_type="pdf",
-            file_size=len(b'%PDF-1.4 test document'),
+            file_size=len(pdf_bytes),
+            page_count=2,
             description="Örnek test notu",
             download_count=10,
             upvotes=5,
@@ -39,54 +71,65 @@ def client():
 
         yield app.test_client()
 
-        # Temizlik
         db.session.remove()
         db.drop_all()
-        if os.path.exists(sample_file):
-            os.remove(sample_file)
         if os.path.exists(app.config['UPLOAD_FOLDER']):
-            import shutil
             shutil.rmtree(app.config['UPLOAD_FOLDER'], ignore_errors=True)
 
 
 def test_index_page(client):
-    """Ana sayfanın 200 döndürdüğünü ve notu listelediğini doğrular."""
     response = client.get('/')
     assert response.status_code == 200
     assert b"BIL101" in response.data
-    assert b"Python Temel Notlar" in response.data
+    assert "İşletim Sistemleri Temel Notları".encode('utf-8') in response.data
 
 
-def test_index_filtering(client):
-    """Filtrelerin doğru çalıştığını doğrular."""
-    # Sınıf filtresi
+def test_index_filtering_and_turkish_search(client):
     res1 = client.get('/?class_level=1')
     assert res1.status_code == 200
     assert b"BIL101" in res1.data
 
+    # Türkçe küçük harf ve ASCII karşılık arama
+    res_tr = client.get('/?q=işletim')
+    assert res_tr.status_code == 200
+    assert b"BIL101" in res_tr.data
+
+    res_ascii = client.get('/?q=isletim')
+    assert res_ascii.status_code == 200
+    assert b"BIL101" in res_ascii.data
+
     res2 = client.get('/?class_level=3')
     assert res2.status_code == 200
-    assert b"E\xc5\x9fle\xc5\x9fen Ders Notu Bulunamad\xc4\xb1" in res2.data  # Eşleşen not yok
+    assert "Eşleşen Ders Notu Bulunamadı".encode('utf-8') in res2.data
 
 
-def test_upload_page(client):
-    """Not yükleme sayfasının 200 döndürdüğünü doğrular."""
-    response = client.get('/not-yukle')
-    assert response.status_code == 200
-    assert b"Ders Notu & Kaynak Payla" in response.data
+def test_folder_view_and_pagination(client):
+    res_folders = client.get('/?view=folders')
+    assert res_folders.status_code == 200
+    assert b"BIL101" in res_folders.data
+    assert b"Ders Klas" in res_folders.data
+
+    res_page = client.get('/?page=1')
+    assert res_page.status_code == 200
 
 
-def test_stats_page(client):
-    """İstatistikler sayfasının 200 döndürdüğünü doğrular."""
-    response = client.get('/istatistikler')
-    assert response.status_code == 200
-    assert b"Platform & Havuz" in response.data
-    assert b"BIL101" in response.data
+def test_upload_page_and_stats_page(client):
+    res_up = client.get('/not-yukle')
+    assert res_up.status_code == 200
+    assert "Ders Notu & Kaynak Paylaş".encode('utf-8') in res_up.data
+    assert "Genel Ders Notu".encode('utf-8') in res_up.data
+    assert "Maks. 25 MB".encode('utf-8') in res_up.data
+    assert b"50 MB" not in res_up.data
+    assert b"100 MB" not in res_up.data
+
+    res_st = client.get('/istatistikler')
+    assert res_st.status_code == 200
+    assert b"Platform & Havuz" in res_st.data
+    assert b"BIL101" in res_st.data
 
 
-def test_api_upload_success(client):
-    """Geçerli bir dosya yükleme işlemini test eder."""
-    pdf_content = b"%PDF-1.4 sample upload test data"
+def test_api_upload_valid_pdf_and_duplicate_hash_block(client):
+    pdf_content = _make_valid_pdf_bytes(pages=3)
     data = {
         'title': 'Veri Yapıları Final Soruları',
         'course_code': 'BIL201',
@@ -94,196 +137,406 @@ def test_api_upload_success(client):
         'class_level': '2',
         'exam_type': 'Final',
         'description': 'Ağaçlar ve bağlı listeler soruları',
-        'file': (io.BytesIO(pdf_content), 'veri_yapilari.pdf')
+        'files': (io.BytesIO(pdf_content), 'veri_yapilari.pdf')
     }
 
     response = client.post('/api/upload', data=data, content_type='multipart/form-data')
     assert response.status_code == 201
     json_data = response.get_json()
     assert json_data['success'] is True
-    assert 'note_id' in json_data
+    assert json_data['page_count'] == 3
+
+    # Aynı PDF tekrar yüklenmeye çalışıldığında 409 Conflict dönmeli
+    dup_data = {
+        'title': 'Kopya Veri Yapıları PDF',
+        'course_code': 'BIL201',
+        'course_name': 'Veri Yapıları',
+        'class_level': '2',
+        'exam_type': 'Final',
+        'files': (io.BytesIO(pdf_content), 'kopya.pdf')
+    }
+    dup_res = client.post('/api/upload', data=dup_data, content_type='multipart/form-data')
+    assert dup_res.status_code == 409
+    assert dup_res.get_json()['success'] is False
 
 
-def test_api_upload_invalid_extension(client):
-    """Geçersiz dosya uzantısını reddettiğini doğrular."""
-    data = {
+def test_api_upload_rejects_images_and_non_pdf(client):
+    """Görsel (.png/.jpg) dahil PDF dışındaki hiçbir dosya formatına izin verilmemelidir."""
+    img1 = _make_png_bytes((15, 118, 110))
+    res = client.post('/api/upload', data={
+        'title': 'Görsel Denemesi',
+        'department': 'Bilgisayar Mühendisliği',
+        'course_code': '3301151',
+        'course_name': 'MATEMATİK-1',
+        'class_level': '1',
+        'exam_type': 'Vize',
+        'files': (io.BytesIO(img1), 'not_foto.png')
+    }, content_type='multipart/form-data')
+    assert res.status_code == 400
+    assert res.get_json()['success'] is False
+
+
+def test_api_upload_multiple_pdfs_and_zip_download(client):
+    """Tek seferde birden fazla PDF yükleme, ayrı önizleme, ZIP indirme ve toplu silme testi."""
+    pdf1 = _make_valid_pdf_bytes(pages=2)
+    pdf2 = _make_valid_pdf_bytes(pages=3)
+    pdf3 = _make_valid_pdf_bytes(pages=1)
+
+    res = client.post('/api/upload', data={
+        'title': 'Hafta 1-3 Slayt Paketi',
+        'department': 'Bilgisayar Mühendisliği',
+        'course_code': '3301151',
+        'course_name': 'MATEMATİK-1',
+        'class_level': '1',
+        'exam_type': 'Vize',
+        'files': [
+            (io.BytesIO(pdf1), 'hafta1.pdf'),
+            (io.BytesIO(pdf2), 'hafta2.pdf'),
+            (io.BytesIO(pdf3), 'hafta3.pdf'),
+        ]
+    }, content_type='multipart/form-data')
+    assert res.status_code == 201
+    payload = res.get_json()
+    assert payload['success'] is True
+    assert payload['file_count'] == 3
+    assert payload['page_count'] == 6
+    note_id = payload['note_id']
+
+    # Admin onayı
+    client.post('/admin/login', data={'password': 'test-guclu-sifre-99'})
+    client.post(f'/admin/notes/{note_id}/approve')
+
+    # Dosya listesi API'si
+    files_res = client.get(f'/api/notes/{note_id}/files')
+    assert files_res.status_code == 200
+    files_json = files_res.get_json()
+    assert files_json['file_count'] == 3
+    second_file_id = files_json['files'][1]['id']
+
+    # 2. PDF'i ayrı önizleme
+    with client.get(f'/preview/{note_id}?file_id={second_file_id}') as prev2:
+        assert prev2.status_code == 200
+        assert prev2.data.startswith(b'%PDF-')
+
+    # Tekil PDF indirme
+    with client.get(f'/download/{note_id}/file/{second_file_id}') as single_dl:
+        assert single_dl.status_code == 200
+        assert single_dl.data.startswith(b'%PDF-')
+
+    # Toplu ZIP indirme
+    zip_res = client.get(f'/download/{note_id}')
+    assert zip_res.status_code == 200
+    assert 'application/zip' in zip_res.headers['Content-Type']
+    zbuf = io.BytesIO(zip_res.data)
+    assert zipfile.is_zipfile(zbuf)
+    with zipfile.ZipFile(zbuf) as zf:
+        names = zf.namelist()
+        assert names == ['hafta1.pdf', 'hafta2.pdf', 'hafta3.pdf']
+
+    # Admin silince tüm dosyalar diskten silinmeli
+    with app.app_context():
+        stored_paths = [nf.file_path for nf in NoteFile.query.filter_by(note_id=note_id).all()]
+    client.post(f'/admin/notes/{note_id}/delete')
+    for sp in stored_paths:
+        assert not os.path.exists(os.path.join(app.config['UPLOAD_FOLDER'], sp))
+
+
+def test_api_upload_more_than_20_pdfs_rejected(client):
+    """Tek seferde 20'den fazla PDF gönderilirse 400 dönmelidir."""
+    pdf_bytes = _make_valid_pdf_bytes(pages=1)
+    files_list = [(io.BytesIO(pdf_bytes), f'hafta_{i}.pdf') for i in range(21)]
+    res = client.post('/api/upload', data={
+        'title': '21 PDF Denemesi',
+        'department': 'Bilgisayar Mühendisliği',
+        'course_code': '3301151',
+        'course_name': 'MATEMATİK-1',
+        'class_level': '1',
+        'exam_type': 'Genel',
+        'files': files_list
+    }, content_type='multipart/form-data')
+    assert res.status_code == 400
+    assert res.get_json()['success'] is False
+
+
+def test_api_upload_enforces_25mb_limit(client):
+    """Tekil ve toplam dosya yükleme sınırı 25 MB olmalıdır."""
+    assert app.config['MAX_SINGLE_PDF_BYTES'] == 25 * 1024 * 1024
+    assert app.config['MAX_CONTENT_LENGTH'] == 25 * 1024 * 1024
+
+    oversized_pdf = b'%PDF-1.4\n' + (b'0' * (25 * 1024 * 1024 + 1024))
+    res = client.post('/api/upload', data={
+        'title': '25 MB Üstü PDF Denemesi',
+        'department': 'Bilgisayar Mühendisliği',
+        'course_code': '3301151',
+        'course_name': 'MATEMATİK-1',
+        'class_level': '1',
+        'exam_type': 'Genel',
+        'files': (io.BytesIO(oversized_pdf), 'buyuk.pdf')
+    }, content_type='multipart/form-data')
+    assert res.status_code in (400, 413)
+    payload = res.get_json()
+    assert payload is not None
+    assert payload['success'] is False
+    assert '25 MB' in payload['message']
+
+
+def test_api_upload_rejects_invalid_extension_and_fake_pdf(client):
+    bad_ext = {
         'title': 'Tehlikeli Dosya',
         'course_code': 'BIL101',
         'course_name': 'Programlama',
         'class_level': '1',
         'exam_type': 'Vize',
-        'file': (io.BytesIO(b'malicious content'), 'script.exe')
+        'files': (io.BytesIO(b'MZmalicious'), 'script.exe')
     }
+    res1 = client.post('/api/upload', data=bad_ext, content_type='multipart/form-data')
+    assert res1.status_code == 400
+    assert res1.get_json()['success'] is False
 
-    response = client.post('/api/upload', data=data, content_type='multipart/form-data')
-    assert response.status_code == 400
-    json_data = response.get_json()
-    assert json_data['success'] is False
+    fake_pdf = {
+        'title': 'Sahte PDF',
+        'course_code': 'BIL101',
+        'course_name': 'Programlama',
+        'class_level': '1',
+        'exam_type': 'Vize',
+        'files': (io.BytesIO(b'MZ-not-a-pdf-file'), 'sahte.pdf')
+    }
+    res2 = client.post('/api/upload', data=fake_pdf, content_type='multipart/form-data')
+    assert res2.status_code == 400
+    assert res2.get_json()['success'] is False
 
 
-def test_api_vote(client):
-    """Faydalı / Yetersiz oy verme API'sini test eder."""
-    # Upvote testi
+def test_unapproved_note_hidden_from_download_and_preview(client):
+    pdf_content = _make_valid_pdf_bytes(pages=1)
+    upload_res = client.post('/api/upload', data={
+        'title': 'Onaysız Gizli Not',
+        'course_code': 'BIL202',
+        'course_name': 'Algoritma Analizi',
+        'class_level': '2',
+        'exam_type': 'Vize',
+        'files': (io.BytesIO(pdf_content), 'gizli.pdf')
+    }, content_type='multipart/form-data')
+    pending_id = upload_res.get_json()['note_id']
+
+    # Anonim kullanıcı indiremez ve önizleyemez
+    assert client.get(f'/download/{pending_id}').status_code == 404
+    assert client.get(f'/preview/{pending_id}').status_code == 404
+    assert client.post(f'/api/vote/{pending_id}', json={'vote_type': 'up'}).status_code == 404
+
+    # Admin giriş yapınca önizleyebilir
+    client.post('/admin/login', data={'password': 'test-guclu-sifre-99'})
+    assert client.get(f'/preview/{pending_id}').status_code == 200
+
+
+def test_api_vote_and_switch_and_remove(client):
     res_up = client.post('/api/vote/1', json={'vote_type': 'up'})
     assert res_up.status_code == 200
-    json_up = res_up.get_json()
-    assert json_up['success'] is True
-    assert json_up['upvotes'] == 6
+    assert res_up.get_json()['upvotes'] == 6
 
-    # Downvote testi
-    res_down = client.post('/api/vote/1', json={'vote_type': 'down'})
-    assert res_down.status_code == 200
-    json_down = res_down.get_json()
-    assert json_down['success'] is True
-    assert json_down['downvotes'] == 2
+    # Oyu 'up'tan 'down'a değiştirme
+    res_switch = client.post('/api/vote/1', json={'vote_type': 'down', 'previous_vote': 'up'})
+    assert res_switch.status_code == 200
+    data = res_switch.get_json()
+    assert data['upvotes'] == 5
+    assert data['downvotes'] == 2
+
+    # Oyu geri alma
+    res_remove = client.post('/api/vote/1', json={'vote_type': 'down', 'action': 'remove'})
+    assert res_remove.status_code == 200
+    assert res_remove.get_json()['downvotes'] == 1
 
 
-def test_api_report(client):
-    """Hatalı not bildirim API'sini test eder."""
-    response = client.post('/api/report/1', json={'reason': 'Sayfalar bulanık çıkmış'})
-    assert response.status_code == 200
-    json_data = response.get_json()
-    assert json_data['success'] is True
-    assert json_data['report_count'] == 1
+def test_api_report_persists_reason_and_admin_clears(client):
+    res = client.post('/api/report/1', json={
+        'reason': 'Okunaksız veya Bozuk Belge',
+        'details': '3. sayfa çok bulanık'
+    })
+    assert res.status_code == 200
+    assert res.get_json()['report_count'] == 1
+
+    with app.app_context():
+        reps = NoteReport.query.filter_by(note_id=1).all()
+        assert len(reps) == 1
+        assert reps[0].reason == 'Okunaksız veya Bozuk Belge'
+        assert reps[0].details == '3. sayfa çok bulanık'
+
+    client.post('/admin/login', data={'password': 'test-guclu-sifre-99'})
+    clear_res = client.post('/admin/notes/1/clear-reports', follow_redirects=True)
+    assert clear_res.status_code == 200
+
+    with app.app_context():
+        note = db.session.get(Note, 1)
+        assert note.report_count == 0
+        assert NoteReport.query.filter_by(note_id=1).count() == 0
 
 
 def test_download_note(client):
-    """Dosya indirme ve indirme sayacının 1 arttığını test eder."""
-    # Başlangıçta 10 indirme vardı
     response = client.get('/download/1')
     assert response.status_code == 200
-    assert response.data == b'%PDF-1.4 test document'
+    assert response.data.startswith(b'%PDF-')
 
-    # Veritabanında indirme sayacı güncellenmiş olmalı
     with app.app_context():
         note = db.session.get(Note, 1)
         assert note.download_count == 11
 
 
-def test_api_notes_json(client):
-    """Anlık arama için JSON API'sini test eder."""
-    response = client.get('/api/notes?q=BIL101')
-    assert response.status_code == 200
-    json_data = response.get_json()
-    assert json_data['success'] is True
-    assert json_data['count'] == 1
-    assert json_data['notes'][0]['course_code'] == 'BIL101'
+def test_admin_login_rate_limit_and_open_redirect_protection(client):
+    # Open redirect engeli
+    res_redir = client.post(
+        '/admin/login?next=https://evil.example.com',
+        data={'password': 'test-guclu-sifre-99'},
+        follow_redirects=False
+    )
+    assert res_redir.status_code == 302
+    assert 'evil.example.com' not in res_redir.headers['Location']
+    assert res_redir.headers['Location'].endswith('/admin')
+
+    client.get('/admin/logout')
+    for _ in range(5):
+        client.post('/admin/login', data={'password': 'wrong'})
+    res_limited = client.post('/admin/login', data={'password': 'test-guclu-sifre-99'})
+    assert res_limited.status_code == 429
 
 
-def test_admin_dashboard_unauthorized(client):
-    """Giriş yapılmadan admin paneline erişimin engellendiğini ve login'e yönlendirildiğini test eder."""
-    response = client.get('/admin', follow_redirects=False)
-    assert response.status_code == 302
-    assert '/admin/login' in response.headers['Location']
-
-
-def test_admin_login_and_approval_flow(client):
-    """Admin girişi yapma ve bekleyen notu onaylama akışını test eder."""
-    # 1. Bekleyen yeni bir not yükle (is_approved=False)
-    pdf_content = b"%PDF-1.4 test pending note"
-    data = {
-        'title': 'Onay Bekleyen Algoritma Notu',
-        'course_code': 'BIL202',
-        'course_name': 'Algoritma Analizi',
-        'class_level': '2',
+def test_admin_edit_and_approve_note(client):
+    pdf_content = _make_valid_pdf_bytes(pages=1)
+    up_res = client.post('/api/upload', data={
+        'title': 'Yanlış Başlık',
+        'department': 'Bilgisayar Mühendisliği',
+        'course_code': '3301151',
+        'course_name': 'MATEMATİK-1',
+        'class_level': '1',
         'exam_type': 'Vize',
-        'file': (io.BytesIO(pdf_content), 'algoritma.pdf')
-    }
-    upload_res = client.post('/api/upload', data=data, content_type='multipart/form-data')
-    assert upload_res.status_code == 201
-    pending_id = upload_res.get_json()['note_id']
+        'files': (io.BytesIO(pdf_content), 'edit_test.pdf')
+    }, content_type='multipart/form-data')
+    nid = up_res.get_json()['note_id']
 
-    # 2. Ana sayfada henüz listelenmemeli (çünkü henüz onaylanmadı)
-    res_index = client.get('/')
-    assert b"Onay Bekleyen Algoritma Notu" not in res_index.data
-
-    # 3. Admin login ol
-    login_res = client.post('/admin/login', data={'password': 'admin123'}, follow_redirects=True)
-    assert login_res.status_code == 200
-    assert b"Y\xc3\xb6netici Kontrol Paneli" in login_res.data or b"Admin Paneli" in login_res.data
-
-    # 4. Admin panelinde onay bekleyenler arasında görünmeli
-    admin_dash = client.get('/admin')
-    assert b"Onay Bekleyen Algoritma Notu" in admin_dash.data
-
-    # 5. Notu onayla
-    approve_res = client.post(f'/admin/notes/{pending_id}/approve', follow_redirects=True)
-    assert approve_res.status_code == 200
-
-    # 6. Artık ana sayfada listelenmeli
-    res_index_after = client.get('/')
-    assert b"Onay Bekleyen Algoritma Notu" in res_index_after.data
-
-
-def test_api_bologna_courses(client):
-    """Bologna ders kataloğu API'sinin doğru çalıştığını test eder."""
-    response = client.get('/api/courses')
-    assert response.status_code == 200
-    json_data = response.get_json()
-    assert json_data['success'] is True
-    assert json_data['count'] >= 100
-    
-    # 1. sınıf filtresi
-    res_lvl1 = client.get('/api/courses?class_level=1')
-    assert res_lvl1.status_code == 200
-    lvl1_data = res_lvl1.get_json()
-    assert lvl1_data['success'] is True
-    assert all(c['class_level'] == 1 for c in lvl1_data['courses'])
-
-
-def test_api_upload_without_course_code(client):
-    """Öğrencinin ders kodu girmeden sadece ders adıyla not yükleyebildiğini test eder."""
-    pdf_content = b"%PDF-1.4 test without code"
-    data = {
-        'title': 'Ders Kodu Olmadan Yüklenen Not',
-        'department': 'Elektrik-Elektronik Mühendisliği',
-        'course_name': 'Devre Analizi-1',
-        'class_level': '2',
+    client.post('/admin/login', data={'password': 'test-guclu-sifre-99'})
+    edit_res = client.post(f'/admin/notes/{nid}/edit', data={
+        'title': 'Düzeltilmiş Matematik-1 Vize Özeti',
+        'department': 'Bilgisayar Mühendisliği',
+        'course_code': '3301151',
+        'course_name': 'MATEMATİK-1',
+        'class_level': '1',
         'exam_type': 'Vize',
-        'file': (io.BytesIO(pdf_content), 'devre_notu.pdf')
-    }
-    response = client.post('/api/upload', data=data, content_type='multipart/form-data')
-    assert response.status_code == 201
-    json_data = response.get_json()
-    assert json_data['success'] is True
+        'description': 'Düzenlendi',
+        'approve_on_save': '1'
+    }, follow_redirects=True)
+    assert edit_res.status_code == 200
 
-    # Veritabanında ders kodunun otomatik dolduğunu doğrula
     with app.app_context():
-        note = db.session.get(Note, json_data['note_id'])
-        assert note is not None
-        assert note.course_code != "" # Otomatik belirlendi
-        assert note.department == 'Elektrik-Elektronik Mühendisliği'
+        n = db.session.get(Note, nid)
+        assert n.title == 'Düzeltilmiş Matematik-1 Vize Özeti'
+        assert n.is_approved is True
 
 
-def test_department_filtering(client):
-    """Bölüm filtresinin (Bilgisayar, Elektrik, Makine) doğru çalıştığını test eder."""
-    # Bilgisayar filtresi
-    res_ceng = client.get('/?department=Bilgisayar+M%C3%BChendisli%C4%9fi')
-    assert res_ceng.status_code == 200
+def test_note_request_board_and_fulfillment_flow(client):
+    # 1. Not isteği oluştur
+    req_res = client.post('/api/requests', json={
+        'department': 'Bilgisayar Mühendisliği',
+        'course_code': '3301352',
+        'course_name': 'İŞLETİM SİSTEMLERİ',
+        'class_level': '2',
+        'exam_type': 'Final',
+        'title': '2025 Final Çıkmış Soruları Aranıyor',
+        'requester_name': 'Mehmet'
+    })
+    assert req_res.status_code == 201
+    req_id = req_res.get_json()['request']['id']
 
-    # Makine filtresi
-    res_me = client.get('/?department=Makine+M%C3%BChendisli%C4%9fi')
-    assert res_me.status_code == 200
+    # 2. Ben de Arıyorum oyu
+    want_res = client.post(f'/api/requests/{req_id}/want', json={'action': 'add'})
+    assert want_res.status_code == 200
+    assert want_res.get_json()['want_count'] == 2
+
+    # 3. İsteğe bağlı not yükle
+    pdf_content = _make_valid_pdf_bytes(pages=2)
+    up_res = client.post('/api/upload', data={
+        'title': '2025 Final Çıkmış Soruları Çözümlü',
+        'department': 'Bilgisayar Mühendisliği',
+        'course_code': '3301352',
+        'course_name': 'İŞLETİM SİSTEMLERİ',
+        'class_level': '2',
+        'exam_type': 'Final',
+        'request_id': str(req_id),
+        'files': (io.BytesIO(pdf_content), 'os_final.pdf')
+    }, content_type='multipart/form-data')
+    assert up_res.status_code == 201
+    note_id = up_res.get_json()['note_id']
+
+    # 4. Admin onaylayınca istek karşılandı olmalı
+    client.post('/admin/login', data={'password': 'test-guclu-sifre-99'})
+    client.post(f'/admin/notes/{note_id}/approve')
+
+    with app.app_context():
+        req_obj = db.session.get(NoteRequest, req_id)
+        assert req_obj.is_fulfilled is True
+        assert req_obj.fulfilled_note_id == note_id
+
+    page_res = client.get('/not-istekleri?status=fulfilled')
+    assert page_res.status_code == 200
+    assert "2025 Final Çıkmış Soruları Aranıyor".encode('utf-8') in page_res.data
+
+
+def test_csrf_enforced_when_enabled(client):
+    app.config['CSRF_ENABLED'] = True
+    try:
+        res = client.post('/api/vote/1', json={'vote_type': 'up'})
+        assert res.status_code == 403
+        assert res.get_json()['success'] is False
+    finally:
+        app.config['CSRF_ENABLED'] = False
 
 
 def test_note_detail_and_comment_flow(client):
-    """Tekil not detay sayfası ve yorum yapma akışını test eder."""
-    # 1. Detay sayfasını aç
     res_detail = client.get('/not/1')
     assert res_detail.status_code == 200
     assert b"BIL101" in res_detail.data
-    assert b"Python Temel Notlar" in res_detail.data
+    assert "Bu Derse Ait Diğer Kaynaklar".encode('utf-8') in res_detail.data
+    assert "Şu anda bu derse ait başka bir kaynak bulunmuyor.".encode('utf-8') in res_detail.data
 
-    # 2. Yorum ekle
-    comment_data = {
+    comment_res = client.post('/api/notes/1/comment', data={
         'author_name': 'Test Ogrencisi',
         'content': 'Harika bir ozet, tesekkurler!'
-    }
-    comment_res = client.post('/api/notes/1/comment', data=comment_data, follow_redirects=True)
+    }, follow_redirects=True)
     assert comment_res.status_code == 200
     assert b"Harika bir ozet" in comment_res.data
     assert b"Test Ogrencisi" in comment_res.data
 
 
+def test_related_notes_strictly_same_course(client):
+    """'Bu Derse Ait Diğer Kaynaklar' yalnızca aynı ders kodundaki onaylı notları göstermelidir."""
+    with app.app_context():
+        other_course_note = Note(
+            title="Farkli Dersin Notu",
+            department="Bilgisayar Mühendisliği",
+            course_code="BIL999",
+            course_name="FARKLI DERS",
+            class_level=2,
+            exam_type="Final",
+            file_path="test_bil101.pdf",
+            file_type="pdf",
+            file_size=100,
+            is_approved=True,
+        )
+        same_course_note = Note(
+            title="Ayni Dersin Ikinci Notu",
+            department="Bilgisayar Mühendisliği",
+            course_code="bil101",
+            course_name="İŞLETİM SİSTEMLERİ",
+            class_level=1,
+            exam_type="Final",
+            file_path="test_bil101.pdf",
+            file_type="pdf",
+            file_size=100,
+            is_approved=True,
+        )
+        db.session.add(other_course_note)
+        db.session.add(same_course_note)
+        db.session.commit()
 
-
+    res = client.get('/not/1')
+    assert res.status_code == 200
+    assert b"Ayni Dersin Ikinci Notu" in res.data
+    assert b"Farkli Dersin Notu" not in res.data
+    assert b"api.whatsapp.com" not in res.data

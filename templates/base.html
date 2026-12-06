@@ -5,11 +5,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="Selçuk Üniversitesi Bilgisayar Mühendisliği Topluma Hizmet Uygulamaları Ders Notu ve Kaynak Dayanışma Platformu - Reklamsız, ücretsiz ve açık not havuzu.">
+        content="Selçuk Üniversitesi Teknoloji Fakültesi Topluma Hizmet Uygulamaları Ders Notu ve Kaynak Dayanışma Platformu - Reklamsız, ücretsiz ve açık PDF not havuzu.">
     <meta name="keywords"
-        content="Selçuk Üniversitesi, Bilgisayar Mühendisliği, Ders Notları, Vize, Final, Topluma Hizmet, SÜ CENG, Not Havuzu">
-    <meta name="author" content="Selçuk Üniversitesi Bilgisayar Mühendisliği Öğrencileri">
-    <title>{% block title %}Açık Not Havuzu • Selçuk Üniversitesi Bilgisayar Mühendisliği{% endblock %}</title>
+        content="Selçuk Üniversitesi, Teknoloji Fakültesi, Ders Notları, Vize, Final, Topluma Hizmet, Not Havuzu">
+    <meta name="author" content="Selçuk Üniversitesi Teknoloji Fakültesi Öğrencileri">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}Açık Not Havuzu • Selçuk Üniversitesi Teknoloji Fakültesi{% endblock %}</title>
+
+    <!-- Karanlık/Aydınlık Tema Erken Başlatıcı (FOUC önleme) -->
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('suk_theme') || 'light';
+                document.documentElement.setAttribute('data-theme', savedTheme);
+                document.documentElement.setAttribute('data-bs-theme', savedTheme);
+            } catch (e) {}
+        })();
+    </script>
 
     <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,28 +45,37 @@
 
     <!-- ÜST NAVİGASYON (NAVBAR) -->
     <nav class="navbar navbar-expand-lg sticky-top custom-navbar">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-3" href="{{ url_for('index') }}">
+        <div class="container-fluid px-3 px-lg-4">
+            <a class="navbar-brand d-flex align-items-center gap-2 gap-sm-3 flex-grow-1 flex-lg-grow-0" href="{{ url_for('index') }}">
                 <div class="brand-logo-badge">
                     <i class="fa-solid fa-graduation-cap"></i>
                 </div>
-                <div class="d-flex flex-column">
+                <div class="d-flex flex-column brand-text-col">
                     <span class="brand-title">Ders Notu & Kaynak Havuzu</span>
-                    <span class="brand-subtitle">Selçuk Üni. Teknoloji Fakültesi • Mühendislik Bölümleri</span>
+                    <span class="brand-subtitle">Selçuk Üniversitesi Teknoloji Fakültesi</span>
                 </div>
             </a>
 
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain"
+            <button class="navbar-toggler border-0 flex-shrink-0 p-1" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain"
                 aria-controls="navbarMain" aria-expanded="false" aria-label="Menüyü Aç">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="navbarMain">
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-2 mt-3 mt-lg-0">
+                <ul class="navbar-nav ms-lg-auto align-items-lg-center gap-1 gap-lg-2 mt-3 mt-lg-0">
                     <li class="nav-item">
                         <a class="nav-link nav-link-custom {% if request.endpoint == 'index' %}active{% endif %}"
                             href="{{ url_for('index') }}">
                             <i class="fa-solid fa-layer-group me-1"></i> Not Havuzu
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom {% if request.endpoint == 'requests_page' %}active{% endif %}"
+                            href="{{ url_for('requests_page') }}">
+                            <i class="fa-solid fa-hand-point-up me-1"></i> Not İstekleri
+                            {% if open_requests_count > 0 %}
+                            <span class="badge rounded-pill bg-teal ms-1" style="font-size: 0.7rem;">{{ open_requests_count }}</span>
+                            {% endif %}
                         </a>
                     </li>
                     <li class="nav-item">
@@ -63,33 +84,34 @@
                             <i class="fa-solid fa-chart-pie me-1"></i> İstatistikler
                         </a>
                     </li>
-                    {% if is_admin %}
-                    <li class="nav-item">
-                        <a class="btn btn-sm btn-warning text-dark fw-bold px-3 py-1 shadow-sm d-flex align-items-center gap-1 {% if request.endpoint == 'admin_dashboard' %}active{% endif %}"
-                            href="{{ url_for('admin_dashboard') }}" title="Yönetici Kontrol Paneli">
-                            <i class="fa-solid fa-shield-halved"></i> Admin Paneli
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link nav-link-custom text-danger" href="{{ url_for('admin_logout') }}"
-                            title="Yönetici Oturumunu Kapat">
-                            <i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Çıkış
-                        </a>
-                    </li>
-                    {% else %}
-                    <li class="nav-item">
-                        <a class="nav-link nav-link-custom text-secondary d-flex align-items-center gap-1 {% if request.endpoint == 'admin_login' %}active{% endif %}"
-                            href="{{ url_for('admin_login') }}" title="Yönetici Girişi (Onay & Moderasyon)">
-                            <i class="fa-solid fa-shield-halved text-muted"></i> Admin Girişi
-                        </a>
-                    </li>
-                    {% endif %}
-                    <li class="nav-item ms-lg-2">
+                    <li class="nav-item d-flex align-items-center gap-2 mt-2 mt-lg-0 ms-lg-1">
+                        <button type="button" class="btn-theme-toggle" id="themeToggleBtn" title="Karanlık / Aydınlık Tema Değiştir" aria-label="Tema Değiştir">
+                            <i class="fa-solid fa-moon" id="themeToggleIcon"></i>
+                        </button>
                         <a class="btn btn-primary-action px-3 py-2" href="{{ url_for('upload_page') }}">
                             <i class="fa-solid fa-cloud-arrow-up"></i> Not Paylaş
                         </a>
                     </li>
                 </ul>
+
+                <!-- YÖNETİCİ KÖŞESİ (DİĞER BUTONLARDAN AYRI, EN SAĞ ÜSTTE) -->
+                <div class="navbar-admin-corner ms-lg-4 ps-lg-3 mt-3 mt-lg-0 pt-2 pt-lg-0 d-flex align-items-center gap-2">
+                    {% if is_admin %}
+                    <a class="btn btn-sm btn-warning text-dark fw-bold px-3 py-2 shadow-sm d-inline-flex align-items-center gap-1 {% if request.endpoint == 'admin_dashboard' %}active{% endif %}"
+                        href="{{ url_for('admin_dashboard') }}" title="Yönetici Kontrol Paneli">
+                        <i class="fa-solid fa-shield-halved"></i> Admin Paneli
+                    </a>
+                    <a class="btn btn-sm btn-outline-danger px-2 py-2" href="{{ url_for('admin_logout') }}"
+                        title="Yönetici Oturumunu Kapat">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </a>
+                    {% else %}
+                    <a class="btn btn-sm btn-admin-corner {% if request.endpoint == 'admin_login' %}active{% endif %}"
+                        href="{{ url_for('admin_login') }}" title="Yönetici Girişi">
+                        <i class="fa-solid fa-lock me-1"></i> Yönetici Girişi
+                    </a>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </nav>
@@ -116,8 +138,7 @@
         <div class="empty-state">
             <i class="fa-solid fa-compass empty-state-icon text-muted"></i>
             <h2 class="fw-bold mt-3">Aradığınız Sayfa Bulunamadı</h2>
-            <p class="text-muted">Sayfa taşınmış veya silinmiş olabilir. Ana sayfaya dönerek notları inceleyebilirsiniz.
-            </p>
+            <p class="text-muted">Sayfa taşınmış veya silinmiş olabilir. Ana sayfaya dönerek notları inceleyebilirsiniz.</p>
             <a href="{{ url_for('index') }}" class="btn btn-primary-action mt-2">
                 <i class="fa-solid fa-house me-1"></i> Not Havuzuna Dön
             </a>
@@ -130,24 +151,49 @@
     </main>
     {% endif %}
 
-    <!-- GENEL BELGE ÖNİZLEME MODALI -->
+    <!-- GENEL BELGE ÖNİZLEME MODALI (PDF.js TAM OKUYUCU + ADMIN HIZLI ONAY) -->
     <div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header border-bottom py-3 px-4">
-                    <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="previewModalTitle">
-                        <i class="fa-solid fa-file-lines text-teal"></i> Belge Önizleme
+                <div class="modal-header border-bottom py-3 px-4 gap-3">
+                    <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2 text-truncate min-w-0 me-auto mb-0" id="previewModalTitle">
+                        <i class="fa-solid fa-file-pdf text-danger flex-shrink-0"></i>
+                        <span class="text-truncate" id="previewModalTitleText">Belge Önizleme</span>
                     </h5>
-                    <div class="d-flex align-items-center gap-2">
-                        <a href="#" id="previewModalDownloadBtn" class="btn btn-sm btn-primary-action px-3"
-                            target="_blank">
-                            <i class="fa-solid fa-download me-1"></i> İndir
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                        <a href="#" id="previewModalDetailBtn" class="btn btn-sm btn-outline-action px-3 d-none d-sm-inline-flex">
+                            <i class="fa-solid fa-up-right-from-square"></i> Detay
+                        </a>
+                        <a href="#" id="previewModalDownloadBtn" class="btn btn-sm btn-primary-action px-3">
+                            <i class="fa-solid fa-download"></i> İndir
                         </a>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
                     </div>
                 </div>
                 <div class="preview-modal-body" id="previewModalContent">
-                    <!-- Dinamik iframe veya görsel içeriği -->
+                    <!-- Dinamik PDF.js okuyucu veya iframe yedeği -->
+                </div>
+                <div class="modal-footer border-top py-2 px-4 d-none justify-content-between align-items-center flex-wrap gap-2" id="previewModalAdminFooter">
+                    <span class="small text-muted fw-semibold">
+                        <i class="fa-solid fa-shield-halved text-warning me-1"></i> Yönetici Hızlı İşlemleri
+                    </span>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="previewModalAdminEditBtn">
+                            <i class="fa-solid fa-pen-to-square me-1"></i> Bilgileri Düzenle
+                        </button>
+                        <form method="POST" action="#" id="previewModalApproveForm" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button type="submit" class="btn btn-sm btn-success fw-semibold px-3">
+                                <i class="fa-solid fa-check me-1"></i> Onayla ve Yayınla
+                            </button>
+                        </form>
+                        <form method="POST" action="#" id="previewModalDeleteForm" class="d-inline" onsubmit="return confirm('Bu notu reddedip kalıcı olarak silmek istediğinize emin misiniz?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="fa-solid fa-trash me-1"></i> Reddet / Sil
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -169,21 +215,17 @@
                         Topluluk kalitemizi korumamıza yardımcı olduğunuz için teşekkürler.
                     </p>
                     <div class="mb-3">
-                        <label for="reportReason" class="form-label fw-bold small text-secondary">Bildirim
-                            Nedeni</label>
+                        <label for="reportReason" class="form-label fw-bold small text-secondary">Bildirim Nedeni</label>
                         <select class="form-select filter-select" id="reportReason">
                             <option value="Okunaksız veya Bozuk Belge">Okunaksız / Bozuk Belge Dosyası</option>
-                            <option value="Yanlış Ders veya Sınav Dönemi">Yanlış Ders Kodu / Adı veya Sınav Dönemi
-                            </option>
-                            <option value="Telif Hakkı veya Kişisel Veri İhlali">Telif Hakkı veya Kişisel Veri İhlali
-                            </option>
+                            <option value="Yanlış Ders veya Sınav Dönemi">Yanlış Ders Kodu / Adı veya Sınav Dönemi</option>
+                            <option value="Telif Hakkı veya Kişisel Veri İhlali">Telif Hakkı veya Kişisel Veri İhlali</option>
                             <option value="Eksik veya Hatalı Sayfalar">Eksik Sayfalar / Yanıltıcı Çözümler</option>
                             <option value="Diğer">Diğer</option>
                         </select>
                     </div>
                     <div class="mb-2">
-                        <label for="reportOtherDetails" class="form-label fw-bold small text-secondary">Ek Açıklama
-                            (İsteğe Bağlı)</label>
+                        <label for="reportOtherDetails" class="form-label fw-bold small text-secondary">Ek Açıklama (İsteğe Bağlı)</label>
                         <textarea class="form-control" id="reportOtherDetails" rows="3"
                             placeholder="Sorunu kısaca açıklayınız..."></textarea>
                     </div>
@@ -211,17 +253,18 @@
                         <span class="fw-bold text-dark">Selçuk Üniversitesi Teknoloji Fakültesi</span>
                     </div>
                     <p class="small text-muted mb-0">
-                        Bilgisayar, Elektrik-Elektronik ve Makine Mühendisliği • Açık Kaynaklı Ders Notu Dayanışma
-                        Platformu
+                        Açık Kaynaklı Ders Notu ve Kaynak Dayanışma Platformu
                     </p>
                 </div>
                 <div class="col-md-6 text-center text-md-end">
-                    <div class="d-flex justify-content-center justify-content-md-end gap-3 small align-items-center">
+                    <div class="d-flex justify-content-center justify-content-md-end flex-wrap gap-3 small align-items-center">
                         <a href="{{ url_for('index') }}" class="footer-link">Not Havuzu</a>
+                        <span>•</span>
+                        <a href="{{ url_for('requests_page') }}" class="footer-link">Not İstekleri</a>
                         <span>•</span>
                         <a href="{{ url_for('upload_page') }}" class="footer-link">Not Yükle</a>
                         <span>•</span>
-                        <a href="{{ url_for('stats_page') }}" class="footer-link">Platform İstatistikleri</a>
+                        <a href="{{ url_for('stats_page') }}" class="footer-link">İstatistikler</a>
                         <span>•</span>
                         {% if is_admin %}
                         <a href="{{ url_for('admin_dashboard') }}" class="footer-link text-warning fw-bold"><i
@@ -241,6 +284,8 @@
 
     <!-- Bootstrap 5.3.3 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- PDF.js CDN (Sitede tam çok sayfalı PDF okuma) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <!-- Ana Uygulama JS -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     {% block extra_scripts %}{% endblock %}

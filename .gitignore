@@ -24,3 +24,13 @@ htmlcov/
 *.log
 .DS_Store
 Thumbs.db
+
+# Yeni yüklenen not ve görseller (izlenen dosyalar etkilenmez)
+uploads/*.pdf
+uploads/*.jpg
+uploads/*.png
+uploads/*.webp
+!uploads/.gitkeep
+
+# Yerel SQLite veritabanı
+database.db

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Yönetici Kontrol Paneli • Selçuk Üniversitesi Bilgisayar Mühendisliği{% endblock %}
+{% block title %}Yönetici Kontrol Paneli • Selçuk Üniversitesi Teknoloji Fakültesi{% endblock %}
 
 {% block content %}
 <div class="container py-4">
@@ -13,7 +13,7 @@
                 </span>
             </div>
             <h2 class="fw-bold text-dark mb-0">İçerik Onay ve Denetim Merkezi</h2>
-            <p class="text-muted small mb-0 mt-1">Öğrencilerin paylaştığı ders notlarını inceleyin, onaylayın veya denetleyin.</p>
+            <p class="text-muted small mb-0 mt-1">PDF içeriklerini siteden indirmeden baştan sona inceleyin, bilgilerini düzenleyin, onaylayın veya denetleyin.</p>
         </div>
         <div class="d-flex gap-2">
             <a href="{{ url_for('index') }}" class="btn btn-outline-action">
@@ -69,31 +69,37 @@
     </div>
 
     <!-- SEKME BAŞLIKLARI (TABS) -->
-    <ul class="nav nav-pills mb-4 gap-2" id="adminTabs" role="tablist">
+    <ul class="nav nav-pills mb-4 gap-2 flex-wrap" id="adminTabs" role="tablist">
         <li class="nav-item" role="presentation">
-            <button class="nav-link active px-4 py-2 rounded-3 fw-semibold" id="pending-tab" data-bs-toggle="pill" data-bs-target="#tab-pending" type="button" role="tab">
-                <i class="fa-solid fa-hourglass-half me-1"></i> Onay Bekleyenler 
+            <button class="nav-link active px-3 py-2 rounded-3 fw-semibold" id="pending-tab" data-bs-toggle="pill" data-bs-target="#tab-pending" type="button" role="tab">
+                <i class="fa-solid fa-hourglass-half me-1"></i> Onay Bekleyenler
                 <span class="badge bg-warning text-dark ms-1">{{ pending_count }}</span>
             </button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link px-4 py-2 rounded-3 fw-semibold" id="approved-tab" data-bs-toggle="pill" data-bs-target="#tab-approved" type="button" role="tab">
-                <i class="fa-solid fa-check-double me-1"></i> Yayındaki Notlar 
+            <button class="nav-link px-3 py-2 rounded-3 fw-semibold" id="approved-tab" data-bs-toggle="pill" data-bs-target="#tab-approved" type="button" role="tab">
+                <i class="fa-solid fa-check-double me-1"></i> Yayındaki Notlar
                 <span class="badge bg-secondary ms-1">{{ approved_count }}</span>
             </button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link px-4 py-2 rounded-3 fw-semibold" id="reported-tab" data-bs-toggle="pill" data-bs-target="#tab-reported" type="button" role="tab">
-                <i class="fa-solid fa-flag me-1"></i> Şikayet Bildirimleri 
+            <button class="nav-link px-3 py-2 rounded-3 fw-semibold" id="reported-tab" data-bs-toggle="pill" data-bs-target="#tab-reported" type="button" role="tab">
+                <i class="fa-solid fa-flag me-1"></i> Şikayet Bildirimleri
                 {% if reported_count > 0 %}
                 <span class="badge bg-danger ms-1">{{ reported_count }}</span>
                 {% endif %}
             </button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link px-4 py-2 rounded-3 fw-semibold" id="comments-tab" data-bs-toggle="pill" data-bs-target="#tab-comments" type="button" role="tab">
-                <i class="fa-solid fa-comments me-1"></i> Öğrenci Yorumları 
+            <button class="nav-link px-3 py-2 rounded-3 fw-semibold" id="comments-tab" data-bs-toggle="pill" data-bs-target="#tab-comments" type="button" role="tab">
+                <i class="fa-solid fa-comments me-1"></i> Öğrenci Yorumları
                 <span class="badge bg-secondary ms-1">{{ comments_count }}</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link px-3 py-2 rounded-3 fw-semibold" id="requests-tab" data-bs-toggle="pill" data-bs-target="#tab-requests" type="button" role="tab">
+                <i class="fa-solid fa-hand-point-up me-1"></i> Not İstekleri
+                <span class="badge bg-secondary ms-1">{{ requests_count }}</span>
             </button>
         </li>
     </ul>
@@ -109,11 +115,11 @@
                             <thead class="table-light text-secondary small">
                                 <tr>
                                     <th scope="col" style="width: 70px;">ID</th>
-                                    <th scope="col">Ders</th>
+                                    <th scope="col">Ders & Bölüm</th>
                                     <th scope="col">Not Başlığı & Detay</th>
-                                    <th scope="col">Format / Boyut</th>
+                                    <th scope="col">PDF / Boyut</th>
                                     <th scope="col">Tarih</th>
-                                    <th scope="col" class="text-end" style="min-width: 220px;">İşlemler</th>
+                                    <th scope="col" class="text-end" style="min-width: 260px;">İşlemler</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -123,18 +129,19 @@
                                     <td>
                                         <div class="fw-bold text-dark">{{ note.course_code }}</div>
                                         <div class="small text-muted">{{ note.course_name }}</div>
+                                        <div class="small text-teal">{{ note.department }}</div>
                                         <span class="badge {{ note.badge_class_for_level }} small mt-1">{{ note.class_level }}. Sınıf</span>
                                         <span class="badge {{ note.badge_class_for_exam }} small mt-1">{{ note.exam_type }}</span>
                                     </td>
                                     <td>
                                         <div class="fw-semibold text-dark">{{ note.title }}</div>
                                         {% if note.description %}
-                                        <p class="text-muted small mb-0 mt-1" style="max-width: 400px;">{{ note.description }}</p>
+                                        <p class="text-muted small mb-0 mt-1" style="max-width: 380px;">{{ note.description }}</p>
                                         {% endif %}
                                     </td>
                                     <td>
                                         <span class="badge bg-light text-uppercase border text-secondary">
-                                            <i class="fa-regular fa-file me-1"></i>{{ note.file_type }}
+                                            <i class="fa-solid fa-file-pdf text-danger me-1"></i>{% if note.file_count > 1 %}{{ note.file_count }} PDF • {% endif %}{{ note.page_count or 1 }} Sayfa
                                         </span>
                                         <div class="small text-muted mt-1">{{ note.formatted_size }}</div>
                                     </td>
@@ -142,23 +149,31 @@
                                         {{ note.formatted_date }}
                                     </td>
                                     <td class="text-end">
-                                        <div class="d-inline-flex gap-1">
+                                        <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
                                             <button type="button" class="btn btn-sm btn-outline-secondary btn-preview"
                                                     data-note-id="{{ note.id }}"
-                                                    data-note-title="{{ note.title }}"
+                                                    data-note-title="{{ note.course_code }} - {{ note.title }}"
                                                     data-file-type="{{ note.file_type }}"
-                                                    title="Önizle">
-                                                <i class="fa-solid fa-eye"></i>
+                                                    data-file-count="{{ note.file_count }}"
+                                                    data-admin-mode="1"
+                                                    data-is-approved="0"
+                                                    data-note-payload='{{ {"id": note.id, "title": note.title, "department": note.department, "course_code": note.course_code, "course_name": note.course_name, "class_level": note.class_level, "exam_type": note.exam_type, "description": note.description or "", "is_approved": note.is_approved}|tojson }}'
+                                                    title="PDF İçeriğini Tam İncele">
+                                                <i class="fa-solid fa-eye me-1"></i> İncele
                                             </button>
-                                            <a href="{{ url_for('download_note', id=note.id) }}" class="btn btn-sm btn-outline-primary" title="İndir">
-                                                <i class="fa-solid fa-download"></i>
-                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-primary btn-admin-edit"
+                                                    data-note-payload='{{ {"id": note.id, "title": note.title, "department": note.department, "course_code": note.course_code, "course_name": note.course_name, "class_level": note.class_level, "exam_type": note.exam_type, "description": note.description or "", "is_approved": note.is_approved}|tojson }}'
+                                                    title="Düzenle">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </button>
                                             <form method="POST" action="{{ url_for('admin_approve_note', id=note.id) }}" class="d-inline">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                                 <button type="submit" class="btn btn-sm btn-success px-3 fw-semibold" title="Onayla ve Yayınla">
                                                     <i class="fa-solid fa-check me-1"></i> Onayla
                                                 </button>
                                             </form>
                                             <form method="POST" action="{{ url_for('admin_delete_note', id=note.id) }}" class="d-inline" onsubmit="return confirm('Bu notu reddedip kalıcı olarak silmek istediğinize emin misiniz?');">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                                 <button type="submit" class="btn btn-sm btn-outline-danger" title="Reddet ve Sil">
                                                     <i class="fa-solid fa-trash"></i>
                                                 </button>
@@ -191,11 +206,11 @@
                             <thead class="table-light text-secondary small">
                                 <tr>
                                     <th scope="col" style="width: 70px;">ID</th>
-                                    <th scope="col">Ders</th>
+                                    <th scope="col">Ders & Bölüm</th>
                                     <th scope="col">Not Başlığı</th>
                                     <th scope="col">İstatistikler</th>
                                     <th scope="col">Tarih</th>
-                                    <th scope="col" class="text-end" style="min-width: 200px;">İşlemler</th>
+                                    <th scope="col" class="text-end" style="min-width: 240px;">İşlemler</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -205,13 +220,14 @@
                                     <td>
                                         <div class="fw-bold text-dark">{{ note.course_code }}</div>
                                         <div class="small text-muted">{{ note.course_name }}</div>
+                                        <div class="small text-teal">{{ note.department }}</div>
                                         <span class="badge {{ note.badge_class_for_level }} small mt-1">{{ note.class_level }}. Sınıf</span>
                                         <span class="badge {{ note.badge_class_for_exam }} small mt-1">{{ note.exam_type }}</span>
                                     </td>
                                     <td>
                                         <div class="fw-semibold text-dark">{{ note.title }}</div>
                                         <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle small mt-1">
-                                            <i class="fa-solid fa-check me-1"></i>Yayında
+                                            <i class="fa-solid fa-check me-1"></i>Yayında • {% if note.file_count > 1 %}{{ note.file_count }} PDF • {% endif %}{{ note.page_count or 1 }} Sayfa
                                         </span>
                                     </td>
                                     <td>
@@ -222,23 +238,31 @@
                                     </td>
                                     <td class="small text-muted">{{ note.formatted_date }}</td>
                                     <td class="text-end">
-                                        <div class="d-inline-flex gap-1">
+                                        <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
                                             <button type="button" class="btn btn-sm btn-outline-secondary btn-preview"
                                                     data-note-id="{{ note.id }}"
-                                                    data-note-title="{{ note.title }}"
+                                                    data-note-title="{{ note.course_code }} - {{ note.title }}"
                                                     data-file-type="{{ note.file_type }}"
-                                                    title="Önizle">
+                                                    data-file-count="{{ note.file_count }}"
+                                                    data-admin-mode="1"
+                                                    data-is-approved="1"
+                                                    data-note-payload='{{ {"id": note.id, "title": note.title, "department": note.department, "course_code": note.course_code, "course_name": note.course_name, "class_level": note.class_level, "exam_type": note.exam_type, "description": note.description or "", "is_approved": note.is_approved}|tojson }}'
+                                                    title="Tam PDF İncele">
                                                 <i class="fa-solid fa-eye"></i>
                                             </button>
-                                            <a href="{{ url_for('download_note', id=note.id) }}" class="btn btn-sm btn-outline-primary" title="İndir">
-                                                <i class="fa-solid fa-download"></i>
-                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-primary btn-admin-edit"
+                                                    data-note-payload='{{ {"id": note.id, "title": note.title, "department": note.department, "course_code": note.course_code, "course_name": note.course_name, "class_level": note.class_level, "exam_type": note.exam_type, "description": note.description or "", "is_approved": note.is_approved}|tojson }}'
+                                                    title="Düzenle">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </button>
                                             <form method="POST" action="{{ url_for('admin_unapprove_note', id=note.id) }}" class="d-inline" onsubmit="return confirm('Bu notu yayından çekip onay bekleyenlere almak istediğinize emin misiniz?');">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                                 <button type="submit" class="btn btn-sm btn-outline-warning" title="Yayından Kaldır">
-                                                    <i class="fa-solid fa-pause me-1"></i> Yayından Çek
+                                                    <i class="fa-solid fa-pause me-1"></i> Çek
                                                 </button>
                                             </form>
                                             <form method="POST" action="{{ url_for('admin_delete_note', id=note.id) }}" class="d-inline" onsubmit="return confirm('Bu notu kalıcı olarak silmek istediğinize emin misiniz?');">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                                 <button type="submit" class="btn btn-sm btn-outline-danger" title="Kalıcı Sil">
                                                     <i class="fa-solid fa-trash"></i>
                                                 </button>
@@ -267,10 +291,10 @@
                             <thead class="table-light text-secondary small">
                                 <tr>
                                     <th scope="col" style="width: 70px;">ID</th>
-                                    <th scope="col">Şikayet Sayısı</th>
+                                    <th scope="col">Şikayet & Sebepler</th>
                                     <th scope="col">Ders & Başlık</th>
                                     <th scope="col">Durum</th>
-                                    <th scope="col" class="text-end" style="min-width: 200px;">İşlemler</th>
+                                    <th scope="col" class="text-end" style="min-width: 240px;">İşlemler</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -278,9 +302,22 @@
                                 <tr>
                                     <td><span class="badge bg-light text-dark border">#{{ note.id }}</span></td>
                                     <td>
-                                        <span class="badge bg-danger fs-6 px-3 py-2">
+                                        <span class="badge bg-danger fs-6 px-3 py-1 mb-2">
                                             <i class="fa-solid fa-triangle-exclamation me-1"></i>{{ note.report_count }} Şikayet
                                         </span>
+                                        {% if note.reports %}
+                                        <ul class="list-unstyled small mb-0 text-muted" style="max-width: 340px;">
+                                            {% for rep in note.reports[:5] %}
+                                            <li class="border-start border-danger border-2 ps-2 mb-1">
+                                                <strong class="text-dark">{{ rep.reason }}</strong>
+                                                {% if rep.details %}<div class="text-secondary">{{ rep.details }}</div>{% endif %}
+                                                <div style="font-size: 0.72rem;">{{ rep.formatted_date }}</div>
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                        {% else %}
+                                        <div class="small text-muted">Detay kaydı yok</div>
+                                        {% endif %}
                                     </td>
                                     <td>
                                         <div class="fw-bold text-dark">{{ note.course_code }} - {{ note.course_name }}</div>
@@ -294,31 +331,39 @@
                                         {% endif %}
                                     </td>
                                     <td class="text-end">
-                                        <div class="d-inline-flex gap-1">
+                                        <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
                                             <button type="button" class="btn btn-sm btn-outline-secondary btn-preview"
                                                     data-note-id="{{ note.id }}"
-                                                    data-note-title="{{ note.title }}"
+                                                    data-note-title="{{ note.course_code }} - {{ note.title }}"
                                                     data-file-type="{{ note.file_type }}"
+                                                    data-admin-mode="1"
+                                                    data-is-approved="{{ 1 if note.is_approved else 0 }}"
                                                     title="Önizle">
                                                 <i class="fa-solid fa-eye"></i>
                                             </button>
-                                            <a href="{{ url_for('download_note', id=note.id) }}" class="btn btn-sm btn-outline-primary" title="İndir">
-                                                <i class="fa-solid fa-download"></i>
-                                            </a>
+                                            <form method="POST" action="{{ url_for('admin_clear_reports', id=note.id) }}" class="d-inline" onsubmit="return confirm('Bu notun şikayet bildirimlerini sıfırlamak istediğinize emin misiniz?');">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-success" title="Şikayetleri Temizle">
+                                                    <i class="fa-solid fa-broom me-1"></i> Temizle
+                                                </button>
+                                            </form>
                                             {% if note.is_approved %}
                                             <form method="POST" action="{{ url_for('admin_unapprove_note', id=note.id) }}" class="d-inline">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                                 <button type="submit" class="btn btn-sm btn-outline-warning" title="Yayından Çek">
                                                     <i class="fa-solid fa-pause"></i>
                                                 </button>
                                             </form>
                                             {% else %}
                                             <form method="POST" action="{{ url_for('admin_approve_note', id=note.id) }}" class="d-inline">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                                 <button type="submit" class="btn btn-sm btn-success" title="Onayla">
                                                     <i class="fa-solid fa-check"></i>
                                                 </button>
                                             </form>
                                             {% endif %}
                                             <form method="POST" action="{{ url_for('admin_delete_note', id=note.id) }}" class="d-inline" onsubmit="return confirm('Bu şikayet edilen notu kalıcı olarak silmek istediğinize emin misiniz?');">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                                 <button type="submit" class="btn btn-sm btn-danger" title="Kalıcı Sil">
                                                     <i class="fa-solid fa-trash me-1"></i> Sil
                                                 </button>
@@ -362,9 +407,7 @@
                                 {% for c in comments %}
                                 <tr>
                                     <td><span class="badge bg-light text-dark border">#{{ c.id }}</span></td>
-                                    <td>
-                                        <div class="fw-bold text-dark small">{{ c.author_name }}</div>
-                                    </td>
+                                    <td><div class="fw-bold text-dark small">{{ c.author_name }}</div></td>
                                     <td>
                                         {% if c.note %}
                                         <a href="{{ url_for('note_detail', id=c.note_id) }}" target="_blank" class="text-decoration-none fw-semibold small text-teal">
@@ -374,14 +417,11 @@
                                         <span class="text-muted small">Silinmiş Not #{{ c.note_id }}</span>
                                         {% endif %}
                                     </td>
-                                    <td>
-                                        <div class="small text-secondary" style="max-width: 450px; white-space: pre-line;">{{ c.content }}</div>
-                                    </td>
-                                    <td>
-                                        <span class="small text-muted">{{ c.formatted_date }}</span>
-                                    </td>
+                                    <td><div class="small text-secondary" style="max-width: 450px; white-space: pre-line;">{{ c.content }}</div></td>
+                                    <td><span class="small text-muted">{{ c.formatted_date }}</span></td>
                                     <td class="text-end">
                                         <form method="POST" action="{{ url_for('admin_delete_comment', id=c.id) }}" class="d-inline" onsubmit="return confirm('Bu yorumu silmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                             <button type="submit" class="btn btn-sm btn-outline-danger" title="Yorumu Sil">
                                                 <i class="fa-solid fa-trash-can"></i>
                                             </button>
@@ -402,6 +442,137 @@
                     </div>
                 </div>
             {% endif %}
+        </div>
+
+        <!-- 5. NOT İSTEKLERİ MODERASYONU -->
+        <div class="tab-pane fade" id="tab-requests" role="tabpanel">
+            {% if requests_list %}
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light text-secondary small">
+                                <tr>
+                                    <th style="width: 60px;">ID</th>
+                                    <th>Ders</th>
+                                    <th>İstek Başlığı</th>
+                                    <th>Bekleyen</th>
+                                    <th>Durum</th>
+                                    <th class="text-end" style="width: 100px;">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for req in requests_list %}
+                                <tr>
+                                    <td><span class="badge bg-light text-dark border">#{{ req.id }}</span></td>
+                                    <td>
+                                        <div class="fw-bold text-dark small">{{ req.course_code }}</div>
+                                        <div class="small text-muted">{{ req.course_name }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-dark small">{{ req.title }}</div>
+                                        <div class="text-muted" style="font-size: 0.75rem;">{{ req.requester_name }} • {{ req.formatted_date }}</div>
+                                    </td>
+                                    <td><span class="badge bg-teal">{{ req.want_count }} Kişi</span></td>
+                                    <td>
+                                        {% if req.is_fulfilled %}
+                                        <span class="badge bg-success">Karşılandı</span>
+                                        {% else %}
+                                        <span class="badge bg-warning text-dark">Açık</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <form method="POST" action="{{ url_for('admin_delete_request', id=req.id) }}" class="d-inline" onsubmit="return confirm('Bu not isteğini silmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="İsteği Sil">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+                    <p class="text-muted mb-0">Henüz not isteği oluşturulmamış.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- ADMIN NOT DÜZENLEME MODALI -->
+<div class="modal fade" id="adminEditNoteModal" tabindex="-1" aria-labelledby="adminEditModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-bottom py-3 px-4">
+                <h5 class="modal-title fw-bold text-dark" id="adminEditModalLabel">
+                    <i class="fa-solid fa-pen-to-square text-teal me-2"></i>Not Bilgilerini Düzenle
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <form method="POST" action="#" id="adminEditNoteForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="approve_on_save" id="editApproveOnSave" value="0">
+                <div class="modal-body p-4">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="editDepartment" class="form-label small fw-bold">Bölüm *</label>
+                            <select class="form-select filter-select" id="editDepartment" name="department" required>
+                                {% for _, dept_name in departments.items() %}
+                                <option value="{{ dept_name }}">{{ dept_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="editCourseCode" class="form-label small fw-bold">Ders Kodu *</label>
+                            <input type="text" class="form-control" id="editCourseCode" name="course_code" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="editClassLevel" class="form-label small fw-bold">Sınıf *</label>
+                            <select class="form-select filter-select" id="editClassLevel" name="class_level" required>
+                                <option value="1">1. Sınıf</option>
+                                <option value="2">2. Sınıf</option>
+                                <option value="3">3. Sınıf</option>
+                                <option value="4">4. Sınıf</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-8">
+                            <label for="editCourseName" class="form-label small fw-bold">Ders Adı *</label>
+                            <input type="text" class="form-control" id="editCourseName" name="course_name" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editExamType" class="form-label small fw-bold">Sınav Türü *</label>
+                            <select class="form-select filter-select" id="editExamType" name="exam_type" required>
+                                <option value="Vize">Vize</option>
+                                <option value="Final">Final</option>
+                                <option value="Genel">Genel</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editTitle" class="form-label small fw-bold">Not Başlığı *</label>
+                        <input type="text" class="form-control" id="editTitle" name="title" required>
+                    </div>
+                    <div class="mb-0">
+                        <label for="editDescription" class="form-label small fw-bold">Açıklama</label>
+                        <textarea class="form-control" id="editDescription" name="description" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-top py-3 px-4">
+                    <button type="button" class="btn btn-outline-action" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-outline-primary fw-semibold" id="btnEditSaveOnly">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Kaydet
+                    </button>
+                    <button type="submit" class="btn btn-success fw-semibold" id="btnEditSaveAndApprove">
+                        <i class="fa-solid fa-check me-1"></i> Kaydet ve Yayına Al
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>

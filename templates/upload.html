@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}Ders Notu Paylaş • Selçuk Bilgisayar Mühendisliği{% endblock %}
+{% block title %}Ders Notu Paylaş • Selçuk Üniversitesi Teknoloji Fakültesi{% endblock %}
 
 {% block content %}
 <section class="py-5">
     <div class="container">
         <div class="upload-card-wrapper">
-            
+
             <!-- Başlık ve Yönlendirme -->
             <div class="text-center mb-4">
                 <a href="{{ url_for('index') }}" class="btn btn-sm btn-link text-decoration-none text-muted mb-2">
@@ -14,81 +14,115 @@
                 </a>
                 <h1 class="h2 fw-bold text-dark">Ders Notu & Kaynak Paylaş</h1>
                 <p class="text-muted">
-                    Hazırladığın ders özetlerini, formül kartlarını ve çözümlü soruları paylaşarak Selçuk Üniversitesi Bilgisayar Mühendisliği öğrencileri arasındaki dayanışmaya güç kat.
+                    Hazırladığın ders özetlerini, formül kartlarını ve çözümlü soruları paylaşarak Selçuk Üniversitesi Teknoloji Fakültesi öğrencileri arasındaki dayanışmaya güç kat.
                 </p>
             </div>
+
+            {% if target_request %}
+            <div class="alert alert-info border rounded-4 p-3 mb-4 d-flex align-items-start gap-3 shadow-sm">
+                <i class="fa-solid fa-hand-holding-heart fs-4 text-teal mt-1"></i>
+                <div>
+                    <div class="fw-bold">İstek Karşılanıyor: {{ target_request.title }}</div>
+                    <div class="small text-muted">
+                        <strong>{{ target_request.course_code }} - {{ target_request.course_name }}</strong> ({{ target_request.department }}, {{ target_request.class_level }}. Sınıf • {{ target_request.exam_type }}) için açılan isteğe not yüklüyorsunuz. Notunuz onaylandığında istek otomatik olarak karşılandı olarak işaretlenecektir.
+                    </div>
+                </div>
+            </div>
+            {% endif %}
 
             <!-- Kart Formu -->
             <div class="bg-white rounded-4 border p-4 p-md-5 shadow-sm">
                 <form id="noteUploadForm" method="POST" action="{{ url_for('api_upload') }}" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    {% if target_request %}
+                    <input type="hidden" name="request_id" value="{{ target_request.id }}">
+                    {% endif %}
 
-                    <!-- SÜRÜKLE & BIRAK DOSYA YÜKLEME ALANI -->
+                    <!-- SÜRÜKLE & BIRAK ÇOKLU PDF YÜKLEME ALANI (YALNIZCA PDF, EN FAZLA 20 ADET) -->
                     <div class="mb-4">
                         <label class="form-label fw-bold text-dark">
-                            <i class="fa-solid fa-file-arrow-up text-teal me-1"></i> Belge Dosyası (PDF veya Görsel) *
+                            <i class="fa-solid fa-file-pdf text-danger me-1"></i> PDF Dosyaları *
                         </label>
 
                         <div class="dropzone-container" id="uploadDropzone">
-                            <input 
-                                type="file" 
-                                id="noteFileInput" 
-                                name="file" 
-                                accept=".pdf,.jpg,.jpeg,.png" 
-                                class="d-none" 
-                                required
+                            <input
+                                type="file"
+                                id="noteFileInput"
+                                name="files"
+                                accept=".pdf,application/pdf"
+                                multiple
+                                class="d-none"
                             >
-                            
+
                             <div class="dropzone-prompt">
                                 <div class="dropzone-icon">
                                     <i class="fa-solid fa-cloud-arrow-up"></i>
                                 </div>
-                                <h3 class="h6 fw-bold text-dark mb-1">Dosyayı buraya sürükleyin veya seçmek için tıklayın</h3>
-                                <p class="text-muted small mb-0">Desteklenen Formatlar: <strong>PDF, JPG, JPEG, PNG</strong> (Maksimum: <strong>25 MB</strong>)</p>
+                                <h3 class="h6 fw-bold text-dark mb-1">PDF yüklemek için tıklayın veya sürükleyin</h3>
+                                <p class="text-muted small mb-0">Maks. 25 MB</p>
                             </div>
 
-                            <!-- Seçilen Dosya Önizleme Alanı -->
-                            <div class="selected-file-preview" id="filePreview">
-                                <div class="d-flex align-items-center gap-3">
-                                    <i class="fa-solid fa-file-circle-check fs-2 text-teal"></i>
-                                    <div class="text-start">
-                                        <div class="fw-bold text-dark text-truncate" id="fileNameDisplay" style="max-width: 320px;"></div>
-                                        <div class="text-muted small" id="fileSizeDisplay"></div>
+                            <!-- Seçilen PDF Dosyaları Önizleme Listesi -->
+                            <div class="multi-pdf-preview" id="multiPdfPreview">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 rounded-3 bg-primary-50 border">
+                                    <div class="small fw-semibold text-teal" id="multiPdfSummary">
+                                        <!-- JS ile dolar -->
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-sm btn-outline-action py-1 px-2" id="btnAddMorePdfs">
+                                            <i class="fa-solid fa-plus me-1"></i> PDF Ekle
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" id="btnClearPdfs">
+                                            <i class="fa-solid fa-trash-can me-1"></i> Temizle
+                                        </button>
                                     </div>
                                 </div>
-                                <button type="button" class="btn btn-sm btn-outline-danger" id="btnRemoveFile" title="Dosyayı Kaldır">
-                                    <i class="fa-solid fa-trash-can me-1"></i> Kaldır
-                                </button>
+                                <div class="pdf-file-list mt-2" id="pdfFileList"></div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- BÖLÜM VE DERS SEÇİMİ (BOLOGNA ENTEGRASYONLU) -->
+                    <!-- BÖLÜM VE ARANABİLİR DERS SEÇİMİ (BOLOGNA ENTEGRASYONLU) -->
                     <div class="row g-3 mb-3">
                         <div class="col-md-5">
                             <label for="departmentSelect" class="form-label fw-bold small text-dark">
-                                <i class="fa-solid fa-building-columns text-teal me-1"></i> Mühendislik Bölümü *
+                                <i class="fa-solid fa-building-columns text-teal me-1"></i> Bölüm *
                             </label>
                             <select class="form-select filter-select" id="departmentSelect" name="department" required>
-                                <option value="" disabled selected>Bölüm Seçiniz</option>
-                                <option value="Bilgisayar Mühendisliği">Bilgisayar Mühendisliği</option>
-                                <option value="Elektrik-Elektronik Mühendisliği">Elektrik-Elektronik Mühendisliği</option>
-                                <option value="Makine Mühendisliği">Makine Mühendisliği</option>
+                                <option value="" disabled {% if not target_request %}selected{% endif %}>Bölüm Seçiniz</option>
+                                {% for _, dept_name in departments.items() %}
+                                <option value="{{ dept_name }}" {% if target_request and target_request.department == dept_name %}selected{% endif %}>{{ dept_name }}</option>
+                                {% endfor %}
                             </select>
                         </div>
                         <div class="col-md-7">
-                            <label for="courseSelect" class="form-label fw-bold small text-dark">
-                                <i class="fa-solid fa-book-bookmark text-teal me-1"></i> Ders Seçiniz *
+                            <label for="courseSearchInput" class="form-label fw-bold small text-dark">
+                                <i class="fa-solid fa-book-bookmark text-teal me-1"></i> Ders Seçiniz veya Arayınız *
                             </label>
-                            <select class="form-select filter-select" id="courseSelect" disabled required>
-                                <option value="">-- Önce Bölüm Seçiniz --</option>
-                            </select>
+                            <div class="course-picker-wrapper" id="uploadCoursePicker">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                    <input
+                                        type="text"
+                                        class="form-control filter-select"
+                                        id="courseSearchInput"
+                                        placeholder="Önce bölüm seçin, ardından ders adı veya kodu yazın..."
+                                        autocomplete="off"
+                                        disabled
+                                    >
+                                    <button type="button" class="btn btn-outline-secondary" id="courseDropdownToggle" disabled title="Tüm Dersleri Göster">
+                                        <i class="fa-solid fa-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <div class="course-picker-dropdown" id="coursePickerDropdown"></div>
+                            </div>
                             <div class="form-text small text-muted">
                                 Dersi seçtiğinizde resmi Bologna ders kodu ve sınıfı otomatik gelecektir.
                             </div>
                         </div>
                     </div>
 
-                    <!-- OTOMATİK DOLDURULAN DERS DETAYLARI (GÖRSEL BİLGİ ALANI) -->
+                    <!-- OTOMATİK DOLDURULAN DERS DETAYLARI -->
                     <div class="p-3 bg-light rounded-3 border mb-3" id="courseAutoInfo" style="display: none;">
                         <div class="row g-2 align-items-center">
                             <div class="col-sm-4">
@@ -104,7 +138,7 @@
                         </div>
                     </div>
 
-                    <!-- MANUEL DERS GİRİŞ ALANI (İSTEĞE BAĞLI YEDEK) -->
+                    <!-- MANUEL DERS GİRİŞ ALANI (LİSTEDE OLMAYAN ÖZEL DERSLER) -->
                     <div id="manualCourseFields" style="display: none;" class="mb-3 p-3 bg-warning-subtle rounded-3 border border-warning">
                         <div class="row g-2">
                             <div class="col-md-4">
@@ -123,20 +157,20 @@
                         <div class="col-md-6">
                             <label for="class_level" class="form-label fw-bold small text-dark">Sınıf Düzeyi *</label>
                             <select class="form-select filter-select" id="class_level" name="class_level" required>
-                                <option value="" disabled selected>Sınıf Seviyesi Seçiniz</option>
-                                <option value="1">1. Sınıf</option>
-                                <option value="2">2. Sınıf</option>
-                                <option value="3">3. Sınıf</option>
-                                <option value="4">4. Sınıf</option>
+                                <option value="" disabled {% if not target_request %}selected{% endif %}>Sınıf Seviyesi Seçiniz</option>
+                                <option value="1" {% if target_request and target_request.class_level == 1 %}selected{% endif %}>1. Sınıf</option>
+                                <option value="2" {% if target_request and target_request.class_level == 2 %}selected{% endif %}>2. Sınıf</option>
+                                <option value="3" {% if target_request and target_request.class_level == 3 %}selected{% endif %}>3. Sınıf</option>
+                                <option value="4" {% if target_request and target_request.class_level == 4 %}selected{% endif %}>4. Sınıf</option>
                             </select>
                         </div>
                         <div class="col-md-6">
                             <label for="exam_type" class="form-label fw-bold small text-dark">Sınav Dönemi / Türü *</label>
                             <select class="form-select filter-select" id="exam_type" name="exam_type" required>
-                                <option value="" disabled selected>Sınav Türü Seçiniz</option>
-                                <option value="Vize">Vize Sınavı Notu</option>
-                                <option value="Final">Final Sınavı Notu</option>
-                                <option value="Genel">Genel Ders Özeti & Formül Kartı</option>
+                                <option value="" disabled {% if not target_request %}selected{% endif %}>Sınav Türü Seçiniz</option>
+                                <option value="Vize" {% if target_request and target_request.exam_type == 'Vize' %}selected{% endif %}>Vize Sınavı Notu</option>
+                                <option value="Final" {% if target_request and target_request.exam_type == 'Final' %}selected{% endif %}>Final Sınavı Notu</option>
+                                <option value="Genel" {% if target_request and target_request.exam_type == 'Genel' %}selected{% endif %}>Genel Ders Notu</option>
                             </select>
                         </div>
                     </div>
@@ -144,12 +178,13 @@
                     <!-- NOT BAŞLIĞI -->
                     <div class="mb-3">
                         <label for="title" class="form-label fw-bold small text-dark">Not Başlığı *</label>
-                        <input 
-                            type="text" 
-                            class="form-control" 
-                            id="title" 
-                            name="title" 
-                            placeholder="Örn: Ağaç Yapıları ve Rotasyon Algoritmaları Vize Özeti" 
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="title"
+                            name="title"
+                            placeholder="Örn: Ağaç Yapıları ve Rotasyon Algoritmaları Vize Özeti"
+                            value="{{ target_request.title if target_request else '' }}"
                             required
                         >
                     </div>
@@ -157,11 +192,11 @@
                     <!-- EK AÇIKLAMA -->
                     <div class="mb-4">
                         <label for="description" class="form-label fw-bold small text-dark">Kısa Açıklama (İsteğe Bağlı)</label>
-                        <textarea 
-                            class="form-control" 
-                            id="description" 
-                            name="description" 
-                            rows="3" 
+                        <textarea
+                            class="form-control"
+                            id="description"
+                            name="description"
+                            rows="3"
                             placeholder="Notun içeriği, hangi haftaları veya konuları kapsadığı hakkında kısa bilgi..."
                         ></textarea>
                     </div>
@@ -195,122 +230,33 @@
 {% block extra_scripts %}
 <script>
 const facultyCourses = {{ faculty_courses | tojson | safe }};
+const initialTargetRequest = {{ (target_request.to_dict() if target_request else None) | tojson | safe }};
 
 document.addEventListener('DOMContentLoaded', () => {
-    const deptSelect = document.getElementById('departmentSelect');
-    const courseSelect = document.getElementById('courseSelect');
-    const courseAutoInfo = document.getElementById('courseAutoInfo');
-    const displayCode = document.getElementById('displayCourseCode');
-    const displayName = document.getElementById('displayCourseName');
-    const hiddenCode = document.getElementById('course_code');
-    const hiddenName = document.getElementById('course_name');
-    const classLevelSelect = document.getElementById('class_level');
-    const manualFields = document.getElementById('manualCourseFields');
-    const manualCode = document.getElementById('manual_course_code');
-    const manualName = document.getElementById('manual_course_name');
-
-    // Bölüm değiştiğinde
-    deptSelect.addEventListener('change', () => {
-        const selectedDept = deptSelect.value;
-        courseSelect.innerHTML = '<option value="">-- Dersi Seçiniz --</option>';
-        courseSelect.disabled = true;
-        courseAutoInfo.style.display = 'none';
-        manualFields.style.display = 'none';
-        hiddenCode.value = '';
-        hiddenName.value = '';
-
-        if (!selectedDept) return;
-
-        let matchedDeptKey = null;
-        for (const [key, data] of Object.entries(facultyCourses)) {
-            if (data.department_name === selectedDept) {
-                matchedDeptKey = key;
-                break;
-            }
-        }
-
-        if (matchedDeptKey && facultyCourses[matchedDeptKey].courses) {
-            const courses = facultyCourses[matchedDeptKey].courses;
-            courses.sort((a, b) => a.semester - b.semester || a.code.localeCompare(b.code));
-
-            const groups = { 1: [], 2: [], 3: [], 4: [] };
-            courses.forEach(c => {
-                if (groups[c.class_level]) {
-                    groups[c.class_level].push(c);
-                }
-            });
-
-            for (let lvl = 1; lvl <= 4; lvl++) {
-                if (groups[lvl] && groups[lvl].length > 0) {
-                    const optgroup = document.createElement('optgroup');
-                    optgroup.label = `${lvl}. Sınıf Dersleri`;
-                    groups[lvl].forEach(c => {
-                        const opt = document.createElement('option');
-                        opt.value = c.code;
-                        opt.textContent = `${c.name} (${c.code})`;
-                        opt.dataset.name = c.name;
-                        opt.dataset.level = c.class_level;
-                        optgroup.appendChild(opt);
-                    });
-                    courseSelect.appendChild(optgroup);
-                }
-            }
-
-            // Listede olmayan özel ders seçeneği
-            const customGroup = document.createElement('optgroup');
-            customGroup.label = "Diğer / Özel";
-            const customOpt = document.createElement('option');
-            customOpt.value = "CUSTOM";
-            customOpt.textContent = "+ Listede Olmayan Özel Bir Ders Gir...";
-            customGroup.appendChild(customOpt);
-            courseSelect.appendChild(customGroup);
-
-            courseSelect.disabled = false;
-        }
-    });
-
-    // Ders seçildiğinde
-    courseSelect.addEventListener('change', () => {
-        const val = courseSelect.value;
-        if (!val) {
-            courseAutoInfo.style.display = 'none';
-            manualFields.style.display = 'none';
-            hiddenCode.value = '';
-            hiddenName.value = '';
-            return;
-        }
-
-        if (val === 'CUSTOM') {
-            courseAutoInfo.style.display = 'none';
-            manualFields.style.display = 'block';
-            hiddenCode.value = manualCode.value.trim().toUpperCase() || 'GENEL';
-            hiddenName.value = manualName.value.trim();
-
-            manualCode.addEventListener('input', () => {
-                hiddenCode.value = manualCode.value.trim().toUpperCase() || 'GENEL';
-            });
-            manualName.addEventListener('input', () => {
-                hiddenName.value = manualName.value.trim();
-            });
-            return;
-        }
-
-        manualFields.style.display = 'none';
-        const selectedOption = courseSelect.options[courseSelect.selectedIndex];
-        const courseName = selectedOption.dataset.name;
-        const classLevel = selectedOption.dataset.level;
-
-        displayCode.textContent = val;
-        displayName.textContent = courseName;
-        hiddenCode.value = val;
-        hiddenName.value = courseName;
-
-        if (classLevel && classLevelSelect) {
-            classLevelSelect.value = classLevel;
-        }
-
-        courseAutoInfo.style.display = 'block';
-    });
+    if (typeof initSearchableCoursePicker === 'function') {
+        initSearchableCoursePicker({
+            facultyCourses: facultyCourses,
+            deptSelectId: 'departmentSelect',
+            searchInputId: 'courseSearchInput',
+            toggleBtnId: 'courseDropdownToggle',
+            dropdownId: 'coursePickerDropdown',
+            autoInfoId: 'courseAutoInfo',
+            displayCodeId: 'displayCourseCode',
+            displayNameId: 'displayCourseName',
+            hiddenCodeId: 'course_code',
+            hiddenNameId: 'course_name',
+            classLevelSelectId: 'class_level',
+            manualFieldsId: 'manualCourseFields',
+            manualCodeId: 'manual_course_code',
+            manualNameId: 'manual_course_name',
+            initialCourse: initialTargetRequest ? {
+                department: initialTargetRequest.department,
+                code: initialTargetRequest.course_code,
+                name: initialTargetRequest.course_name,
+                class_level: initialTargetRequest.class_level
+            } : null
+        });
+    }
 });
 </script>
 {% endblock %}

@@ -2,9 +2,9 @@
 # Bilgisayar, Elektrik-Elektronik ve Makine Mühendisliği Bölüm Dersleri
 
 DEPARTMENTS = {
-    'ceng': 'Bilgisayar Mühendisliği',
-    'ee': 'Elektrik-Elektronik Mühendisliği',
-    'me': 'Makine Mühendisliği'
+    "ceng": "Bilgisayar Mühendisliği",
+    "ee": "Elektrik-Elektronik Mühendisliği",
+    "me": "Makine Mühendisliği"
 }
 
 FACULTY_COURSES = {
@@ -233,7 +233,7 @@ FACULTY_COURSES = {
             },
             {
                 "code": "3301357",
-                "name": "iSTATİSTİK VE OLASILIK",
+                "name": "İSTATİSTİK VE OLASILIK",
                 "department_key": "ceng",
                 "department_name": "Bilgisayar Mühendisliği",
                 "class_level": 2,
@@ -309,7 +309,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301462",
@@ -319,7 +319,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301463",
@@ -329,7 +329,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301464",
@@ -339,7 +339,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301465",
@@ -349,7 +349,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301466",
@@ -359,7 +359,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301467",
@@ -369,7 +369,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301468",
@@ -379,7 +379,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301469",
@@ -389,7 +389,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301470",
@@ -399,7 +399,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301471",
@@ -409,7 +409,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301472",
@@ -419,7 +419,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301473",
@@ -429,7 +429,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301551",
@@ -479,7 +479,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301562",
@@ -489,7 +489,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301563",
@@ -499,7 +499,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301564",
@@ -509,7 +509,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301565",
@@ -519,7 +519,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301566",
@@ -529,7 +529,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301567",
@@ -539,7 +539,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301568",
@@ -549,7 +549,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301569",
@@ -559,17 +559,17 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301570",
-                "name": "VERİ TABANI PROGRMALAMA",
+                "name": "VERİ TABANI PROGRAMLAMA",
                 "department_key": "ceng",
                 "department_name": "Bilgisayar Mühendisliği",
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301571",
@@ -579,7 +579,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301572",
@@ -589,7 +589,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301573",
@@ -599,7 +599,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301574",
@@ -609,7 +609,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301575",
@@ -619,7 +619,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301576",
@@ -629,7 +629,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301577",
@@ -639,7 +639,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301578",
@@ -649,7 +649,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301651",
@@ -699,7 +699,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301662",
@@ -709,7 +709,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301663",
@@ -719,7 +719,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301664",
@@ -729,7 +729,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301665",
@@ -739,7 +739,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301666",
@@ -749,7 +749,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301667",
@@ -759,7 +759,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301668",
@@ -769,7 +769,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301669",
@@ -779,7 +779,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301670",
@@ -789,7 +789,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301671",
@@ -799,7 +799,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301672",
@@ -809,7 +809,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301673",
@@ -819,7 +819,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301674",
@@ -829,7 +829,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301675",
@@ -839,7 +839,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301676",
@@ -849,7 +849,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301751",
@@ -899,7 +899,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301762",
@@ -909,7 +909,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301763",
@@ -919,7 +919,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301764",
@@ -929,7 +929,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301765",
@@ -939,7 +939,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301766",
@@ -949,7 +949,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301767",
@@ -959,7 +959,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301768",
@@ -969,7 +969,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301769",
@@ -979,7 +979,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301770",
@@ -989,7 +989,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301771",
@@ -999,7 +999,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301772",
@@ -1009,7 +1009,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301773",
@@ -1019,7 +1019,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301774",
@@ -1029,7 +1029,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301775",
@@ -1039,7 +1039,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301776",
@@ -1049,7 +1049,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "6",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301777",
@@ -1059,7 +1059,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301778",
@@ -1069,7 +1069,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301779",
@@ -1079,7 +1079,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301782",
@@ -1089,7 +1089,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301783",
@@ -1099,7 +1099,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301784",
@@ -1109,7 +1109,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301785",
@@ -1119,7 +1119,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301786",
@@ -1129,7 +1129,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301787",
@@ -1139,7 +1139,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301788",
@@ -1149,7 +1149,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301789",
@@ -1159,7 +1159,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3301851",
@@ -1494,7 +1494,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "3",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302459",
@@ -1504,7 +1504,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "3",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302461",
@@ -1514,7 +1514,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302463",
@@ -1524,7 +1524,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302551",
@@ -1574,7 +1574,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302556",
@@ -1584,7 +1584,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302557",
@@ -1594,7 +1594,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302558",
@@ -1604,7 +1604,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302559",
@@ -1614,7 +1614,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302561",
@@ -1624,7 +1624,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302562",
@@ -1634,7 +1634,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302563",
@@ -1644,7 +1644,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302651",
@@ -1694,7 +1694,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302656",
@@ -1704,7 +1704,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302657",
@@ -1714,7 +1714,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302658",
@@ -1724,7 +1724,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302659",
@@ -1734,7 +1734,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302660",
@@ -1744,7 +1744,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302661",
@@ -1754,7 +1754,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302662",
@@ -1764,7 +1764,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302663",
@@ -1774,7 +1774,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302664",
@@ -1784,7 +1784,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302665",
@@ -1794,7 +1794,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302666",
@@ -1804,7 +1804,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302751",
@@ -1844,7 +1844,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302756",
@@ -1854,7 +1854,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302758",
@@ -1864,7 +1864,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302759",
@@ -1874,7 +1874,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302760",
@@ -1884,7 +1884,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302761",
@@ -1894,7 +1894,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302762",
@@ -1904,7 +1904,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302763",
@@ -1914,7 +1914,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302764",
@@ -1924,7 +1924,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302765",
@@ -1934,7 +1934,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302767",
@@ -1944,7 +1944,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302768",
@@ -1954,7 +1954,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302769",
@@ -1964,7 +1964,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302770",
@@ -1974,7 +1974,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "6",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3302851",
@@ -2023,7 +2023,7 @@ FACULTY_COURSES = {
             },
             {
                 "code": "3303103",
-                "name": "ATATÜRK İLKE VE INKILAPLARI TARİHİ-1",
+                "name": "ATATÜRK İLKE VE İNKILAP TARİHİ-1",
                 "department_key": "me",
                 "department_name": "Makine Mühendisliği",
                 "class_level": 1,
@@ -2169,16 +2169,6 @@ FACULTY_COURSES = {
                 "class_level": 0,
                 "semester": 0,
                 "akts": "0",
-                "type": "Normal Ders (Zorunlu)"
-            },
-            {
-                "code": "3303153",
-                "name": "ATATÜRK İLKELERİ VE İNKILAP TARİHİ",
-                "department_key": "me",
-                "department_name": "Makine Mühendisliği",
-                "class_level": 1,
-                "semester": 1,
-                "akts": "2",
                 "type": "Normal Ders (Zorunlu)"
             },
             {
@@ -2349,7 +2339,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 3,
                 "akts": "5",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303309",
@@ -2359,7 +2349,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 3,
                 "akts": "5",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303313",
@@ -2449,7 +2439,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 3,
                 "akts": "3",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303359",
@@ -2459,7 +2449,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 3,
                 "akts": "3",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303360",
@@ -2469,7 +2459,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 3,
                 "akts": "3",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303363",
@@ -2479,7 +2469,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 3,
                 "akts": "3",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303413",
@@ -2489,7 +2479,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "5",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3304470",
@@ -2529,7 +2519,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "5",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303412",
@@ -2539,7 +2529,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "5",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303451",
@@ -2599,7 +2589,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "3",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303463",
@@ -2609,7 +2599,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "3",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303465",
@@ -2619,7 +2609,7 @@ FACULTY_COURSES = {
                 "class_level": 2,
                 "semester": 4,
                 "akts": "3",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3313453",
@@ -2679,7 +2669,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "5",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303515",
@@ -2699,7 +2689,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303519",
@@ -2709,7 +2699,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "3",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303523",
@@ -2719,7 +2709,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "3",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303551",
@@ -2752,16 +2742,6 @@ FACULTY_COURSES = {
                 "type": "Normal Ders (Zorunlu)"
             },
             {
-                "code": "3303554",
-                "name": "MEKANİZMA TEKNİĞİ (YM)",
-                "department_key": "me",
-                "department_name": "Makine Mühendisliği",
-                "class_level": 3,
-                "semester": 5,
-                "akts": "4",
-                "type": "Normal Ders (Zorunlu)"
-            },
-            {
                 "code": "3303555",
                 "name": "Sayısal Analiz (YM)",
                 "department_key": "me",
@@ -2779,7 +2759,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "3",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303560",
@@ -2789,7 +2769,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "3",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303564",
@@ -2799,7 +2779,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303570",
@@ -2809,17 +2789,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
-            },
-            {
-                "code": "3303570",
-                "name": "RAYLI SİSTEM TEKNOLOJİLERİ (YM)",
-                "department_key": "me",
-                "department_name": "Makine Mühendisliği",
-                "class_level": 3,
-                "semester": 5,
-                "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3313553",
@@ -2849,7 +2819,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 5,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303601",
@@ -2889,7 +2859,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "5",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303613",
@@ -2899,7 +2869,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "5",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303614",
@@ -2909,7 +2879,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "5",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303615",
@@ -2919,7 +2889,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "5",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303616",
@@ -2929,7 +2899,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "5",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303651",
@@ -2979,7 +2949,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "3",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303662",
@@ -2989,7 +2959,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "3",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303673",
@@ -2999,7 +2969,7 @@ FACULTY_COURSES = {
                 "class_level": 3,
                 "semester": 6,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3313653",
@@ -3089,7 +3059,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303770",
@@ -3099,7 +3069,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303772",
@@ -3109,7 +3079,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303783",
@@ -3119,7 +3089,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303786",
@@ -3129,7 +3099,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303789",
@@ -3139,7 +3109,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303791",
@@ -3149,7 +3119,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "2",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3313770",
@@ -3159,7 +3129,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303762",
@@ -3169,7 +3139,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 7,
                 "akts": "4",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303801",
@@ -3209,7 +3179,7 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 8,
                 "akts": "5",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303835",
@@ -3219,17 +3189,17 @@ FACULTY_COURSES = {
                 "class_level": 4,
                 "semester": 8,
                 "akts": "5",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303836",
-                "name": "FİKRİ VE SNAİ HAKLAR",
+                "name": "FİKRİ VE SINAİ HAKLAR",
                 "department_key": "me",
                 "department_name": "Makine Mühendisliği",
                 "class_level": 4,
                 "semester": 8,
                 "akts": "5",
-                "type": "Se&#231;meli Ders"
+                "type": "Seçmeli Ders"
             },
             {
                 "code": "3303843",
@@ -3245,6 +3215,22 @@ FACULTY_COURSES = {
     }
 }
 
+
+def tr_fold(text):
+    """Türkçe karakterleri ASCII karşılıklarına dönüştürerek küçük harfe çevirir."""
+    if not text:
+        return ''
+    tr_map = str.maketrans({
+        'İ': 'i', 'I': 'i', 'ı': 'i',
+        'Ş': 's', 'ş': 's',
+        'Ğ': 'g', 'ğ': 'g',
+        'Ü': 'u', 'ü': 'u',
+        'Ö': 'o', 'ö': 'o',
+        'Ç': 'c', 'ç': 'c',
+    })
+    return str(text).translate(tr_map).lower().strip()
+
+
 def get_courses_by_department(dept_key_or_name=None):
     """Bölüme göre ders listesi döndürür."""
     if not dept_key_or_name:
@@ -3253,29 +3239,33 @@ def get_courses_by_department(dept_key_or_name=None):
             all_c.extend(d['courses'])
         return all_c
 
-    dept_lower = dept_key_or_name.lower().strip()
+    dept_folded = tr_fold(dept_key_or_name)
     for k, d in FACULTY_COURSES.items():
-        if k == dept_lower or d['department_name'].lower() == dept_lower or dept_lower in d['department_name'].lower():
+        if k == dept_folded or tr_fold(d['department_name']) == dept_folded or dept_folded in tr_fold(d['department_name']):
             return d['courses']
     return []
 
+
 def find_course(code_or_name):
-    """Kod veya isme göre ders arar."""
+    """Kod veya isme göre (Türkçe karakter duyarsız) ders arar."""
     if not code_or_name:
         return None
-    val = code_or_name.strip().upper()
+    val_folded = tr_fold(code_or_name)
     for d in FACULTY_COURSES.values():
         for c in d['courses']:
-            if c['code'] == val or c['name'].upper() == val:
+            if tr_fold(c['code']) == val_folded or tr_fold(c['name']) == val_folded:
                 return c
     return None
+
 
 # Geriye dönük uyumluluk için Bilgisayar Mühendisliği dersleri sözlüğü
 BOLOGNA_COURSES = {c['code']: c for c in FACULTY_COURSES['ceng']['courses']}
 
+
 def get_course_name(code):
     c = find_course(code)
     return c['name'] if c else ''
+
 
 def get_courses_by_class(class_level, dept=None):
     courses = get_courses_by_department(dept)

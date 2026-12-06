@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block title %}Not İstek Panosu • Selçuk Üniversitesi Teknoloji Fakültesi{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+
+        <!-- ÜST BANNER -->
+        <div class="stats-header-banner p-4 p-md-5 mb-4 shadow-sm">
+            <div class="row align-items-center gy-3">
+                <div class="col-lg-8">
+                    <span class="badge bg-teal px-3 py-2 rounded-pill mb-2 fw-bold">
+                        <i class="fa-solid fa-hand-point-up me-1"></i> Öğrenci Dayanışma Panosu
+                    </span>
+                    <h1 class="h2 fw-bold mb-2">Ders Notu İstek Panosu</h1>
+                    <p class="text-light opacity-75 mb-0">
+                        Aradığınız dersin notunu havuzda bulamadınız mı? Anonim olarak istek bırakın; notu elinde bulunduran arkadaşlarınız doğrudan isteğinize PDF yükleyerek yardımcı olsun.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <button type="button" class="btn btn-primary-action px-4 py-3 shadow" data-bs-toggle="modal" data-bs-target="#createRequestModal">
+                        <i class="fa-solid fa-plus-circle me-2"></i> Yeni Not İsteği Oluştur
+                    </button>
+                    <div class="small text-light opacity-75 mt-2">
+                        {{ open_total }} açık istek • {{ fulfilled_total }} karşılanan istek
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FİLTRE ÇUBUĞU -->
+        <div class="filter-panel">
+            <form method="GET" action="{{ url_for('requests_page') }}" id="requestFilterForm">
+                <div class="row g-3 align-items-center">
+                    <div class="col-lg-3 col-md-6">
+                        <select name="department" class="form-select filter-select" aria-label="Bölüm">
+                            <option value="">Tüm Bölümler</option>
+                            {% for dept_key, dept_name in departments.items() %}
+                            <option value="{{ dept_name }}" {% if current_department == dept_name or current_department == dept_key %}selected{% endif %}>{{ dept_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="search-input-wrapper">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input type="text" name="q" class="form-control form-control-search" placeholder="Ders adı, kodu veya konu ara..." value="{{ current_search }}" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-4 col-sm-6">
+                        <select name="class_level" class="form-select filter-select" aria-label="Sınıf">
+                            <option value="">Tüm Sınıflar</option>
+                            <option value="1" {% if current_class == '1' %}selected{% endif %}>1. Sınıf</option>
+                            <option value="2" {% if current_class == '2' %}selected{% endif %}>2. Sınıf</option>
+                            <option value="3" {% if current_class == '3' %}selected{% endif %}>3. Sınıf</option>
+                            <option value="4" {% if current_class == '4' %}selected{% endif %}>4. Sınıf</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-4 col-sm-6">
+                        <select name="status" class="form-select filter-select" aria-label="Durum">
+                            <option value="open" {% if current_status == 'open' %}selected{% endif %}>Açık İstekler</option>
+                            <option value="fulfilled" {% if current_status == 'fulfilled' %}selected{% endif %}>Karşılananlar</option>
+                            <option value="all" {% if current_status == 'all' %}selected{% endif %}>Tümü</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-4 col-sm-12 d-flex gap-2">
+                        <select name="sort" class="form-select filter-select" aria-label="Sıralama">
+                            <option value="popular" {% if current_sort == 'popular' %}selected{% endif %}>Popüler</option>
+                            <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>En Yeni</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary-action px-3 flex-shrink-0" title="Filtrele">
+                            <i class="fa-solid fa-filter"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- İSTEK KARTLARI -->
+        {% if requests_list %}
+        <div class="notes-grid">
+            {% for req in requests_list %}
+            <div class="note-card">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-1">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="course-code-tag">{{ req.course_code }}</span>
+                            <span class="badge-custom {{ req.badge_class_for_level }}">{{ req.class_level }}. Sınıf</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="badge-custom {{ req.badge_class_for_exam }}">{{ req.exam_type }}</span>
+                            {% if req.is_fulfilled %}
+                            <span class="badge bg-success text-white rounded-pill px-2 py-1" style="font-size: 0.72rem;">
+                                <i class="fa-solid fa-circle-check me-1"></i>Karşılandı
+                            </span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark rounded-pill px-2 py-1" style="font-size: 0.72rem;">
+                                <i class="fa-solid fa-hourglass-half me-1"></i>Bekleniyor
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <h3 class="note-card-title" title="{{ req.title }}">{{ req.title }}</h3>
+                    <div class="note-card-course-name d-flex align-items-center justify-content-between flex-wrap gap-1">
+                        <div>
+                            <i class="fa-solid fa-book-open text-teal me-1"></i>
+                            <span>{{ req.course_name }}</span>
+                        </div>
+                        <span class="badge bg-light text-secondary border small" style="font-size: 0.72rem;">{{ req.department }}</span>
+                    </div>
+
+                    {% if req.description %}
+                    <p class="note-card-desc">{{ req.description }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <div class="note-meta-row">
+                        <span><i class="fa-regular fa-user me-1 text-teal"></i>{{ req.requester_name }}</span>
+                        <span>{{ req.formatted_date }}</span>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                        <button type="button" class="btn btn-sm btn-outline-action btn-want-request" data-request-id="{{ req.id }}">
+                            <i class="fa-solid fa-hand-sparkles text-teal"></i>
+                            <span>Ben de Arıyorum</span>
+                            <span class="badge bg-teal ms-1 want-count">{{ req.want_count }}</span>
+                        </button>
+
+                        {% if req.is_fulfilled and req.fulfilled_note_id %}
+                        <a href="{{ url_for('note_detail', id=req.fulfilled_note_id) }}" class="btn btn-sm btn-success fw-semibold px-3">
+                            <i class="fa-solid fa-file-pdf me-1"></i> Notu İncele
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('upload_page', request_id=req.id) }}" class="btn btn-sm btn-primary-action px-3">
+                            <i class="fa-solid fa-cloud-arrow-up me-1"></i> Bu Not Bende Var
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state bg-white rounded-4 border p-5">
+            <i class="fa-regular fa-clipboard empty-state-icon"></i>
+            <h3 class="h5 fw-bold text-dark mt-2">Gösterilecek Not İsteği Bulunamadı</h3>
+            <p class="text-muted small mx-auto" style="max-width: 480px;">
+                Seçili filtrelere uygun bir istek yok. Yeni bir not isteği oluşturarak diğer öğrencilerden destek isteyebilirsiniz.
+            </p>
+            <button type="button" class="btn btn-primary-action mt-2" data-bs-toggle="modal" data-bs-target="#createRequestModal">
+                <i class="fa-solid fa-plus-circle me-1"></i> İlk Not İsteğini Oluştur
+            </button>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<!-- YENİ NOT İSTEĞİ OLUŞTURMA MODALI -->
+<div class="modal fade" id="createRequestModal" tabindex="-1" aria-labelledby="createRequestModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-bottom py-3 px-4">
+                <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="createRequestModalLabel">
+                    <i class="fa-solid fa-hand-point-up text-teal"></i> Yeni Ders Notu İsteği Oluştur
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <form method="POST" action="{{ url_for('api_create_request') }}" id="createRequestForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="modal-body p-4">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-5">
+                            <label for="reqDepartmentSelect" class="form-label fw-bold small text-dark">Bölüm *</label>
+                            <select class="form-select filter-select" id="reqDepartmentSelect" name="department" required>
+                                <option value="" disabled selected>Bölüm Seçiniz</option>
+                                {% for _, dept_name in departments.items() %}
+                                <option value="{{ dept_name }}">{{ dept_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-7">
+                            <label for="reqCourseSearchInput" class="form-label fw-bold small text-dark">Ders Seçiniz veya Arayınız *</label>
+                            <div class="course-picker-wrapper">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                    <input type="text" class="form-control filter-select" id="reqCourseSearchInput" placeholder="Önce bölüm seçin, sonra ders arayın..." autocomplete="off" disabled>
+                                    <button type="button" class="btn btn-outline-secondary" id="reqCourseToggleBtn" disabled><i class="fa-solid fa-chevron-down"></i></button>
+                                </div>
+                                <div class="course-picker-dropdown" id="reqCourseDropdown"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 border mb-3" id="reqCourseAutoInfo" style="display: none;">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-sm-4">
+                                <span class="text-muted small">Ders Kodu:</span>
+                                <div class="fw-bold text-dark font-monospace" id="reqDisplayCourseCode">-</div>
+                                <input type="hidden" id="req_course_code" name="course_code" value="">
+                            </div>
+                            <div class="col-sm-8">
+                                <span class="text-muted small">Ders Adı:</span>
+                                <div class="fw-bold text-dark" id="reqDisplayCourseName">-</div>
+                                <input type="hidden" id="req_course_name" name="course_name" value="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="reqManualCourseFields" style="display: none;" class="mb-3 p-3 bg-warning-subtle rounded-3 border border-warning">
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label for="req_manual_code" class="form-label small fw-bold">Ders Kodu</label>
+                                <input type="text" class="form-control form-control-sm" id="req_manual_code" placeholder="Örn: 3301151">
+                            </div>
+                            <div class="col-md-8">
+                                <label for="req_manual_name" class="form-label small fw-bold">Ders Adı *</label>
+                                <input type="text" class="form-control form-control-sm" id="req_manual_name" placeholder="Dersin tam adını yazınız">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="req_class_level" class="form-label fw-bold small text-dark">Sınıf Düzeyi *</label>
+                            <select class="form-select filter-select" id="req_class_level" name="class_level" required>
+                                <option value="" disabled selected>Seçiniz</option>
+                                <option value="1">1. Sınıf</option>
+                                <option value="2">2. Sınıf</option>
+                                <option value="3">3. Sınıf</option>
+                                <option value="4">4. Sınıf</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="req_exam_type" class="form-label fw-bold small text-dark">Sınav Türü *</label>
+                            <select class="form-select filter-select" id="req_exam_type" name="exam_type" required>
+                                <option value="Vize">Vize</option>
+                                <option value="Final">Final</option>
+                                <option value="Genel" selected>Genel Ders Notu</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="req_author" class="form-label fw-bold small text-dark">Rumuz (İsteğe Bağlı)</label>
+                            <input type="text" class="form-control filter-select" id="req_author" name="requester_name" placeholder="Anonim Öğrenci" maxlength="80">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="req_title" class="form-label fw-bold small text-dark">İstek Başlığı *</label>
+                        <input type="text" class="form-control" id="req_title" name="title" placeholder="Örn: 2025 Vize Öncesi Tüm Haftaların Özeti veya Çıkmış Sorular" required maxlength="200">
+                    </div>
+
+                    <div class="mb-0">
+                        <label for="req_description" class="form-label fw-bold small text-dark">Detay / Açıklama (İsteğe Bağlı)</label>
+                        <textarea class="form-control" id="req_description" name="description" rows="2" placeholder="Hangi konuların veya haftaların eksik olduğunu belirtebilirsiniz..." maxlength="1000"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-top py-3 px-4">
+                    <button type="button" class="btn btn-outline-action" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary-action px-4">
+                        <i class="fa-solid fa-paper-plane me-1"></i> İsteği Yayınla
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const reqFacultyCourses = {{ faculty_courses | tojson | safe }};
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof initSearchableCoursePicker === 'function') {
+        initSearchableCoursePicker({
+            facultyCourses: reqFacultyCourses,
+            deptSelectId: 'reqDepartmentSelect',
+            searchInputId: 'reqCourseSearchInput',
+            toggleBtnId: 'reqCourseToggleBtn',
+            dropdownId: 'reqCourseDropdown',
+            autoInfoId: 'reqCourseAutoInfo',
+            displayCodeId: 'reqDisplayCourseCode',
+            displayNameId: 'reqDisplayCourseName',
+            hiddenCodeId: 'req_course_code',
+            hiddenNameId: 'req_course_name',
+            classLevelSelectId: 'req_class_level',
+            manualFieldsId: 'reqManualCourseFields',
+            manualCodeId: 'req_manual_code',
+            manualNameId: 'req_manual_name',
+        });
+    }
+
+    document.getElementById('requestFilterForm')?.querySelectorAll('select').forEach(sel => {
+        sel.addEventListener('change', () => document.getElementById('requestFilterForm').submit());
+    });
+});
+</script>
+{% endblock %}

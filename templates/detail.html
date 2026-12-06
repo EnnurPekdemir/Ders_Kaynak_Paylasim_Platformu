@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}{{ note.title }} • {{ note.course_code }} • Selçuk Not Havuzu{% endblock %}
+{% block title %}{{ note.title }} • {{ note.course_code }} • Selçuk Teknoloji Not Havuzu{% endblock %}
 
 {% block content %}
 <div class="container py-4">
-    
+
     <!-- BREADCRUMB (GEZİNTİ YOLU) -->
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb small">
@@ -19,7 +19,7 @@
                 </a>
             </li>
             <li class="breadcrumb-item">
-                <a href="{{ url_for('index', q=note.course_code) }}" class="text-decoration-none text-muted">
+                <a href="{{ url_for('index', course_code=note.course_code) }}" class="text-decoration-none text-muted">
                     {{ note.course_code }} - {{ note.course_name }}
                 </a>
             </li>
@@ -30,46 +30,47 @@
     </nav>
 
     <div class="row g-4">
-        
-        <!-- SOL SÜTUN: BELGE GÖRÜNTÜLEYİCİ VE YORUMLAR -->
+
+        <!-- SOL SÜTUN: TAM PDF GÖRÜNTÜLEYİCİ VE YORUMLAR -->
         <div class="col-lg-8">
-            
-            <!-- BELGE ÖNİZLEME ALANI -->
+
+            <!-- BELGE ÖNİZLEME ALANI (PDF.js TAM OKUYUCU + ÇOKLU PDF SEÇİCİ) -->
             <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 bg-white">
-                <div class="card-header bg-dark text-white d-flex align-items-center justify-content-between py-2 px-3">
+                <div class="card-header bg-dark text-white d-flex align-items-center justify-content-between py-2 px-3 flex-wrap gap-2">
                     <span class="small fw-semibold d-flex align-items-center gap-2">
-                        {% if note.file_type == 'pdf' %}
                         <i class="fa-solid fa-file-pdf text-danger fs-6"></i>
-                        <span>PDF Önizleme</span>
-                        {% else %}
-                        <i class="fa-solid fa-file-image text-primary fs-6"></i>
-                        <span>Görsel Önizleme ({{ note.file_type|upper }})</span>
-                        {% endif %}
+                        <span>Tam PDF Önizleme ({% if note.file_count > 1 %}{{ note.file_count }} PDF • {% endif %}{{ note.page_count or 1 }} Sayfa)</span>
                     </span>
                     <div class="d-flex align-items-center gap-2">
-                        <a href="{{ url_for('preview_note', id=note.id) }}" target="_blank" class="btn btn-sm btn-outline-light py-1 px-2" style="font-size: 0.8rem;" title="Yeni Sekmede Tam Ekran Aç">
-                            <i class="fa-solid fa-up-right-from-square me-1"></i> Tam Ekran
+                        <a href="{{ url_for('preview_note', id=note.id) }}" id="detailNewTabBtn" target="_blank" class="btn btn-sm btn-outline-light py-1 px-2" style="font-size: 0.8rem;" title="Yeni Sekmede Tam Ekran Aç">
+                            <i class="fa-solid fa-up-right-from-square me-1"></i> Yeni Sekme
                         </a>
                         <a href="{{ url_for('download_note', id=note.id) }}" class="btn btn-sm btn-primary-action py-1 px-3" style="font-size: 0.8rem;">
-                            <i class="fa-solid fa-download me-1"></i> İndir
+                            <i class="fa-solid fa-download me-1"></i> {% if note.file_count > 1 %}Tümünü ZIP İndir{% else %}İndir{% endif %}
                         </a>
                     </div>
                 </div>
 
-                <div class="p-0 bg-light text-center">
-                    {% if note.file_type == 'pdf' %}
-                    <iframe src="{{ url_for('preview_note', id=note.id) }}#toolbar=1" class="w-100 border-0" style="min-height: 560px; height: 70vh;" title="{{ note.title }}"></iframe>
-                    {% else %}
-                    <div class="p-4">
-                        <img src="{{ url_for('preview_note', id=note.id) }}" class="img-fluid rounded shadow-sm" style="max-height: 600px; object-fit: contain;" alt="{{ note.title }}" />
-                    </div>
-                    {% endif %}
+                {% if note.files and note.files|length > 1 %}
+                <div class="px-3 py-2 border-bottom bg-light d-flex align-items-center gap-2 flex-wrap" id="detailFileSwitcher">
+                    <span class="small fw-bold text-secondary me-1"><i class="fa-solid fa-layer-group text-teal me-1"></i>Paketteki PDF'ler ({{ note.files|length }}):</span>
+                    {% for nf in note.files %}
+                    <button type="button"
+                            class="btn btn-sm {% if loop.first %}btn-primary-action{% else %}btn-outline-action{% endif %} py-1 px-2 detail-file-tab"
+                            data-preview-url="{{ url_for('preview_note', id=note.id, file_id=nf.id) }}">
+                        {{ loop.index }}. {{ nf.original_name|truncate(26) }} ({{ nf.page_count }}s)
+                    </button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="p-0 bg-dark" id="detailPdfContainer" data-pdf-url="{{ url_for('preview_note', id=note.id, file_id=note.files[0].id) if note.files else url_for('preview_note', id=note.id) }}" style="height: 72vh; min-height: 520px; display: flex; flex-direction: column;">
+                    <!-- PDF.js ile doldurulur; başarısız olursa iframe yedeği -->
                 </div>
             </div>
 
             <!-- NOT DETAY KARTI -->
             <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
-                <!-- Rozetler -->
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <span class="course-code-tag fs-6 px-3 py-1">{{ note.course_code }}</span>
@@ -112,13 +113,13 @@
                         <div class="fw-bold text-dark"><i class="fa-solid fa-hard-drive text-muted me-1"></i>{{ note.formatted_size }}</div>
                     </div>
                     <div class="col-3">
-                        <div class="small text-muted">Format</div>
-                        <div class="fw-bold text-dark text-uppercase">{{ note.file_type }}</div>
+                        <div class="small text-muted">Sayfa</div>
+                        <div class="fw-bold text-dark">{{ note.page_count or 1 }} PDF</div>
                     </div>
                     <div class="col-3">
                         <div class="small text-muted">Net Beğeni</div>
-                        <div class="fw-bold {% if note.score > 0 %}text-success{% elif note.score < 0 %}text-danger{% else %}text-muted{% endif %}">
-                            <i class="fa-solid fa-thumbs-up me-1"></i>{{ note.score }}
+                        <div id="detailNetScore" class="fw-bold {% if note.score > 0 %}text-success{% elif note.score < 0 %}text-danger{% else %}text-muted{% endif %}">
+                            <i class="fa-solid fa-thumbs-up me-1"></i><span id="detailNetScoreVal">{{ note.score }}</span>
                         </div>
                     </div>
                 </div>
@@ -136,7 +137,8 @@
 
                 <!-- Yeni Yorum Yazma Formu -->
                 <form action="{{ url_for('api_add_comment', id=note.id) }}" method="POST" class="mb-4">
-                    <div class="row g-2 mb-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <div class="row g-2 mb-2 align-items-center">
                         <div class="col-md-5">
                             <input type="text" name="author_name" class="form-control form-control-sm" placeholder="Adınız / Rumuz (İsteğe bağlı)" maxlength="80">
                         </div>
@@ -186,17 +188,40 @@
 
         <!-- SAĞ SÜTUN: AKSİYONLAR VE İLGİLİ NOTLAR -->
         <div class="col-lg-4">
-            
+
             <!-- İNDİRME VE OYLAMA KARTI -->
-            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white sticky-top" style="top: 85px; z-index: 10;">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
                 <div class="mb-3 text-center">
-                    <a href="{{ url_for('download_note', id=note.id) }}" class="btn btn-primary-action w-100 py-3 fs-6 shadow-sm" download>
-                        <i class="fa-solid fa-cloud-arrow-down me-2 fs-5"></i> Hemen İndir ({{ note.formatted_size }})
+                    <a href="{{ url_for('download_note', id=note.id) }}" class="btn btn-primary-action w-100 py-3 fs-6 shadow-sm">
+                        <i class="fa-solid fa-cloud-arrow-down me-2 fs-5"></i>
+                        {% if note.file_count > 1 %}
+                        Tümünü ZIP İndir ({{ note.file_count }} PDF • {{ note.formatted_size }})
+                        {% else %}
+                        Hemen İndir ({{ note.formatted_size }})
+                        {% endif %}
                     </a>
                     <div class="small text-muted mt-2">
-                        <i class="fa-solid fa-shield-check text-success me-1"></i> Reklamsız, ücretsiz ve doğrudan indirme
+                        <i class="fa-solid fa-shield-check text-success me-1"></i> Reklamsız, ücretsiz ve doğrudan {% if note.file_count > 1 %}ZIP arşivi{% else %}PDF{% endif %} indirme
                     </div>
                 </div>
+
+                {% if note.files and note.files|length > 1 %}
+                <div class="p-3 bg-light rounded-3 border mb-3">
+                    <div class="small fw-bold text-secondary mb-2">
+                        <i class="fa-solid fa-file-zipper text-teal me-1"></i> Paketteki Tekil PDF'ler ({{ note.files|length }})
+                    </div>
+                    <div class="d-flex flex-column gap-2" style="max-height: 220px; overflow-y: auto;">
+                        {% for nf in note.files %}
+                        <div class="d-flex align-items-center justify-content-between gap-2 small bg-white rounded-2 px-2 py-1 border">
+                            <span class="text-truncate fw-semibold text-dark" title="{{ nf.original_name }}">{{ loop.index }}. {{ nf.original_name }}</span>
+                            <a href="{{ url_for('download_note_single_file', id=note.id, file_id=nf.id) }}" class="btn btn-sm btn-outline-action py-0 px-2 flex-shrink-0" title="Sadece bu PDF'i indir">
+                                <i class="fa-solid fa-download"></i>
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
 
                 <!-- Oylama Bölümü -->
                 <div class="p-3 bg-light rounded-3 border mb-3">
@@ -211,16 +236,13 @@
                     </div>
                 </div>
 
-                <!-- Paylaşım Butonları -->
+                <!-- Paylaşım Butonu -->
                 <div class="mb-3">
-                    <label class="form-label small fw-bold text-secondary mb-1">Ders Arkadaşlarınla Paylaş</label>
-                    <div class="d-grid gap-2">
+                    <label class="form-label small fw-bold text-secondary mb-1">Bağlantıyı Paylaş</label>
+                    <div class="d-grid">
                         <button type="button" class="btn btn-sm btn-outline-action" id="btnCopyNoteLink" data-link="{{ request.url }}">
                             <i class="fa-solid fa-link me-1"></i> Bağlantıyı Kopyala
                         </button>
-                        <a href="https://api.whatsapp.com/send?text={{ note.course_code }}%20-%20{{ note.title }}%20Ders%20Notu:%20{{ request.url }}" target="_blank" class="btn btn-sm btn-success text-white">
-                            <i class="fa-brands fa-whatsapp me-1"></i> WhatsApp Sınıf Grubunda Paylaş
-                        </a>
                     </div>
                 </div>
 
@@ -233,25 +255,30 @@
             </div>
 
             <!-- BU DERSE AİT DİĞER NOTLAR -->
-            {% if related_notes %}
             <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
                 <h5 class="fw-bold text-dark mb-3 small text-uppercase">
                     <i class="fa-solid fa-layer-group text-teal me-1"></i> Bu Derse Ait Diğer Kaynaklar
                 </h5>
+                {% if related_notes %}
                 <div class="d-flex flex-column gap-3">
                     {% for r in related_notes %}
-                    <a href="{{ url_for('note_detail', id=r.id) }}" class="text-decoration-none p-2 rounded-3 border bg-light bg-hover-white text-dark d-block transition-card">
+                    <a href="{{ url_for('note_detail', id=r.id) }}" class="text-decoration-none p-2 rounded-3 border bg-light text-dark d-block transition-card">
                         <div class="d-flex align-items-center justify-content-between mb-1">
                             <span class="badge-custom {{ r.badge_class_for_exam }}" style="font-size: 0.7rem;">{{ r.exam_type }}</span>
                             <span class="text-muted small" style="font-size: 0.75rem;"><i class="fa-solid fa-download me-1 text-teal"></i>{{ r.download_count }}</span>
                         </div>
                         <div class="fw-semibold text-truncate small" title="{{ r.title }}">{{ r.title }}</div>
-                        <div class="text-muted small" style="font-size: 0.72rem;">{{ r.formatted_size }} • {{ r.file_type|upper }}</div>
+                        <div class="text-muted small" style="font-size: 0.72rem;">{{ r.formatted_size }} • {{ r.page_count or 1 }} Sayfa</div>
                     </a>
                     {% endfor %}
                 </div>
+                {% else %}
+                <div class="text-center py-3 px-2 rounded-3 bg-light border text-muted small">
+                    <i class="fa-regular fa-folder-open d-block fs-4 mb-2 opacity-75"></i>
+                    Şu anda bu derse ait başka bir kaynak bulunmuyor.
+                </div>
+                {% endif %}
             </div>
-            {% endif %}
 
         </div>
 
@@ -261,17 +288,39 @@
 
 {% block extra_scripts %}
 <script>
-    // Bağlantıyı Panoya Kopyalama
-    document.getElementById('btnCopyNoteLink')?.addEventListener('click', function() {
-        const link = this.dataset.link || window.location.href;
-        navigator.clipboard.writeText(link).then(() => {
-            if (typeof showToast === 'function') {
-                showToast('Ders notu bağlantısı panoya kopyalandı!', 'success');
-            } else {
-                alert('Bağlantı kopyalandı: ' + link);
-            }
-        }).catch(() => {
-            prompt('Bağlantıyı kopyalayabilirsiniz:', link);
+    document.addEventListener('DOMContentLoaded', () => {
+        const container = document.getElementById('detailPdfContainer');
+        const newTabBtn = document.getElementById('detailNewTabBtn');
+        if (container && typeof renderPdfIntoContainer === 'function') {
+            renderPdfIntoContainer(container, container.dataset.pdfUrl);
+        }
+
+        document.querySelectorAll('.detail-file-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const url = tab.dataset.previewUrl;
+                if (!url || !container) return;
+                document.querySelectorAll('.detail-file-tab').forEach(t => {
+                    t.classList.remove('btn-primary-action');
+                    t.classList.add('btn-outline-action');
+                });
+                tab.classList.remove('btn-outline-action');
+                tab.classList.add('btn-primary-action');
+                if (newTabBtn) newTabBtn.href = url;
+                if (typeof renderPdfIntoContainer === 'function') {
+                    renderPdfIntoContainer(container, url);
+                }
+            });
+        });
+
+        document.getElementById('btnCopyNoteLink')?.addEventListener('click', function () {
+            const link = this.dataset.link || window.location.href;
+            navigator.clipboard.writeText(link).then(() => {
+                if (typeof showToast === 'function') {
+                    showToast('Ders notu bağlantısı panoya kopyalandı!', 'success');
+                }
+            }).catch(() => {
+                prompt('Bağlantıyı kopyalayabilirsiniz:', link);
+            });
         });
     });
 </script>
