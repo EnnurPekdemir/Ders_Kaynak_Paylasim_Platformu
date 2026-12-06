@@ -13,6 +13,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initAdminEditModal();
     initUploadDropzone();
     initFilterLiveSync();
+    initFormSubmitGuards();
+    initAdminHashTab();
 });
 
 function initPendingToast() {
@@ -648,8 +650,13 @@ function initPreviewModal() {
                         adminEditBtn.classList.toggle('d-none', !payloadStr);
                         adminEditBtn.onclick = () => {
                             if (payloadStr) {
+                                const parsed = JSON.parse(payloadStr);
+                                const onHidden = () => {
+                                    modalEl.removeEventListener('hidden.bs.modal', onHidden);
+                                    openAdminEditModal(parsed);
+                                };
+                                modalEl.addEventListener('hidden.bs.modal', onHidden);
                                 bsModal.hide();
-                                openAdminEditModal(JSON.parse(payloadStr));
                             }
                         };
                     }
@@ -1259,4 +1266,56 @@ function initFilterLiveSync() {
             filterForm.submit();
         });
     });
+}
+
+/* ==========================================================================
+   FORM ÇİFT GÖNDERİM ENGELİ & İSTEK FORMU DOĞRULAMA
+   ========================================================================== */
+function initFormSubmitGuards() {
+    const commentForm = document.getElementById('commentForm');
+    if (commentForm) {
+        commentForm.addEventListener('submit', (e) => {
+            const btn = commentForm.querySelector('button[type="submit"]');
+            if (btn?.disabled) {
+                e.preventDefault();
+                return;
+            }
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Gönderiliyor...';
+            }
+        });
+    }
+
+    const createRequestForm = document.getElementById('createRequestForm');
+    if (createRequestForm) {
+        createRequestForm.addEventListener('submit', (e) => {
+            const hiddenCourseName = document.getElementById('req_course_name');
+            if (!hiddenCourseName || !hiddenCourseName.value.trim()) {
+                e.preventDefault();
+                showToast('Lütfen listeden bir ders seçiniz veya özel ders adını yazınız.', 'error');
+                return;
+            }
+            const btn = createRequestForm.querySelector('button[type="submit"]');
+            if (btn?.disabled) {
+                e.preventDefault();
+                return;
+            }
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Yayınlanıyor...';
+            }
+        });
+    }
+}
+
+/* ==========================================================================
+   ADMIN PANELİ HASH İLE SEKME AÇMA (#tab-comments, #tab-requests vb.)
+   ========================================================================== */
+function initAdminHashTab() {
+    if (!window.location.hash || typeof bootstrap === 'undefined') return;
+    const trigger = document.querySelector(`#adminTabs button[data-bs-target="${window.location.hash}"]`);
+    if (trigger) {
+        bootstrap.Tab.getOrCreateInstance(trigger).show();
+    }
 }

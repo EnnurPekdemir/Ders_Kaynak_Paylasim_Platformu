@@ -128,15 +128,27 @@
                             <span class="badge bg-teal ms-1 want-count">{{ req.want_count }}</span>
                         </button>
 
-                        {% if req.is_fulfilled and req.fulfilled_note_id %}
-                        <a href="{{ url_for('note_detail', id=req.fulfilled_note_id) }}" class="btn btn-sm btn-success fw-semibold px-3">
-                            <i class="fa-solid fa-file-pdf me-1"></i> Notu İncele
-                        </a>
-                        {% else %}
-                        <a href="{{ url_for('upload_page', request_id=req.id) }}" class="btn btn-sm btn-primary-action px-3">
-                            <i class="fa-solid fa-cloud-arrow-up me-1"></i> Bu Not Bende Var
-                        </a>
-                        {% endif %}
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            {% if req.is_fulfilled and req.fulfilled_note_id %}
+                            <a href="{{ url_for('note_detail', id=req.fulfilled_note_id) }}" class="btn btn-sm btn-success fw-semibold px-3">
+                                <i class="fa-solid fa-file-pdf me-1"></i> Notu İncele
+                            </a>
+                            {% else %}
+                            <a href="{{ url_for('upload_page', request_id=req.id) }}" class="btn btn-sm btn-primary-action px-3">
+                                <i class="fa-solid fa-cloud-arrow-up me-1"></i> Bu Not Bende Var
+                            </a>
+                            {% endif %}
+
+                            {% if is_admin %}
+                            <form method="POST" action="{{ url_for('admin_delete_request', id=req.id) }}" class="d-inline" onsubmit="return confirm('Bu not isteğini silmek istediğinize emin misiniz?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <input type="hidden" name="next" value="{{ url_for('requests_page') }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2" title="İsteği Sil">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
             </div>

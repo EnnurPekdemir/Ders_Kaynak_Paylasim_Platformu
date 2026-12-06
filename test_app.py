@@ -11,7 +11,7 @@ from PIL import Image
 from pypdf import PdfWriter
 
 from app import app, db, reset_admin_rate_limit
-from models import Note, NoteFile, NoteReport, NoteRequest
+from models import Note, NoteFile, Comment, NoteReport, NoteRequest
 
 
 def _make_valid_pdf_bytes(pages: int = 1) -> bytes:
@@ -509,6 +509,24 @@ def test_note_detail_and_comment_flow(client):
     assert 'text/html' in comment_res.headers['Content-Type']
     assert b"Harika bir ozet" in comment_res.data
     assert b"Test Ogrencisi" in comment_res.data
+    # Anonim kullanıcı yorum silme butonunu görmemeli
+    assert b"/admin/comments/" not in comment_res.data
+
+    # Admin girişi yapınca not detayında yorum silme butonu görünmeli ve silince not sayfasına dönmeli
+    client.post('/admin/login', data={'password': 'test-guclu-sifre-99'})
+    admin_detail = client.get('/not/1')
+    assert admin_detail.status_code == 200
+    assert b"/admin/comments/" in admin_detail.data
+
+    with app.app_context():
+        cid = Comment.query.filter_by(note_id=1).first().id
+
+    del_res = client.post(f'/admin/comments/{cid}/delete', data={
+        'next': '/not/1#commentsSection'
+    }, follow_redirects=False)
+    assert del_res.status_code == 302
+    assert '/not/1#commentsSection' in del_res.headers['Location']
+    assert b"Harika bir ozet" not in client.get('/not/1').data
 
 
 def test_related_notes_strictly_same_course(client):

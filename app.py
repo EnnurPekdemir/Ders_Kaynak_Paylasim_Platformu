@@ -1192,15 +1192,19 @@ def admin_dashboard():
 @admin_required
 def admin_delete_comment(id):
     """Uygunsuz yorumu siler."""
+    next_url = request.form.get('next') or request.args.get('next')
+    fallback_url = url_for('admin_dashboard') + '#tab-comments'
+    target_url = next_url if is_safe_redirect_url(next_url) else fallback_url
+
     comment = db.session.get(Comment, id)
     if not comment:
         flash('Yorum bulunamadı.', 'danger')
-        return redirect(url_for('admin_dashboard'))
+        return redirect(target_url)
 
     db.session.delete(comment)
     db.session.commit()
     flash('Yorum başarıyla sistemden silindi.', 'info')
-    return redirect(url_for('admin_dashboard'))
+    return redirect(target_url)
 
 
 def _sync_fulfilled_request_on_approve(note: Note) -> None:
@@ -1349,15 +1353,19 @@ def admin_delete_note(id):
 @admin_required
 def admin_delete_request(id):
     """Uygunsuz not isteğini siler."""
+    next_url = request.form.get('next') or request.args.get('next')
+    fallback_url = url_for('admin_dashboard') + '#tab-requests'
+    target_url = next_url if is_safe_redirect_url(next_url) else fallback_url
+
     req_obj = db.session.get(NoteRequest, id)
     if not req_obj:
         flash('Not isteği bulunamadı.', 'danger')
-        return redirect(url_for('admin_dashboard'))
+        return redirect(target_url)
 
     db.session.delete(req_obj)
     db.session.commit()
     flash('Not isteği sistemden silindi.', 'info')
-    return redirect(url_for('admin_dashboard'))
+    return redirect(target_url)
 
 
 # ==========================================
