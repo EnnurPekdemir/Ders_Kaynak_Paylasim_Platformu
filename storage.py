@@ -25,9 +25,11 @@ def _supabase_object_url(app, filename: str) -> str:
 def _supabase_headers(app, content_type: str | None = None, upsert: bool = False) -> dict:
     key = app.config['SUPABASE_SERVICE_KEY']
     headers = {
-        'Authorization': f'Bearer {key}',
         'apikey': key,
     }
+    # Yeni Supabase sb_secret_ anahtarları JWT değildir; Bearer olarak gönderilmemelidir.
+    if not key.startswith('sb_secret_'):
+        headers['Authorization'] = f'Bearer {key}'
     if content_type:
         headers['Content-Type'] = content_type
     if upsert:
